@@ -9,7 +9,7 @@ const now=serverTimestamp;
 export function subscribeProgressive(uid:string,admin:boolean,sales:boolean,helper:boolean,onRows:(rows:ProgressiveRecord[])=>void,onError:(err:Error)=>void):Unsubscribe{
  const sources=admin?[root('enterpriseProgressive')]:[...(sales?[query(root('enterpriseProgressive'),where('ownerUid','==',uid))]:[]),...(helper?[query(root('enterpriseProgressive'),where('assignedUid','==',uid))]:[])];
  const buckets=new Map<number,ProgressiveRecord[]>();
- const stops=sources.map((source,i)=>onSnapshot(source,snap=>{buckets.set(i,snap.docs.map(d=>({...d.data(),id:d.id} as ProgressiveRecord)));const merged=new Map<string,ProgressiveRecord>();for(const rows of buckets.values())for(const row of rows)merged.set(row.id,row);onRows([...merged.values()]);},onError));
+ const stops=sources.map((source,i)=>onSnapshot(source,{includeMetadataChanges:true},snap=>{if(snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;buckets.set(i,snap.docs.map(d=>({...d.data(),id:d.id} as ProgressiveRecord)));const merged=new Map<string,ProgressiveRecord>();for(const rows of buckets.values())for(const row of rows)merged.set(row.id,row);onRows([...merged.values()]);},onError));
  if(!sources.length)onRows([]);
  return ()=>stops.forEach(stop=>stop());
 }

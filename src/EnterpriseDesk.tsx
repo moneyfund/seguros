@@ -1,3 +1,4 @@
+import {ProgressiveAudit} from './ProgressiveDesk';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import type {User} from 'firebase/auth';
 import {Bell,Camera,CheckCircle2,Download,FileText,LoaderCircle,Upload,FolderOpen,Plus,Search,ShieldCheck,Users,X} from 'lucide-react';
@@ -121,6 +122,7 @@ export default function EnterpriseDesk({user,records,access,mode,onChangeMode,se
     </div>
     {req&&<div id="ed-request-detail" className="data-card ed-block op-request-detail"><div className="ed-head"><div><h3>{req.clientName} · {req.plate}</h3>{req.status==='ISSUED'&&<ValidityBadge record={req}/>}<p>{insurerById(req.insurerId)?.displayName} · {req.source==='EXTERNAL'?'Registrada externamente':statusLabels[req.status]} · Revisión {req.revision}</p></div><button className="ed-text-button" onClick={()=>setRequestId('')}><X size={18}/> Cerrar</button></div>
       {admin&&<div className="ed-button-row">{req.status==='ISSUED'&&<button type="button" className="btn btn-soft" onClick={()=>setEdit(edit==='policy'?null:'policy')}>Editar póliza</button>}<ArchiveAction user={user} kind="enterpriseIssuance" id={req.id} label={req.policyNumber||req.plate}/></div>}
+      {admin&&req.registrationAudit&&<ProgressiveAudit audit={req.registrationAudit} finalized/>}
       {admin&&edit==='policy'&&req.status==='ISSUED'&&<AdminEditor key={req.id} user={user} record={req} onClose={()=>setEdit(null)} onDone={()=>{setEdit(null);setNotice('Póliza corregida.');}}/>}
       {req.source!=='EXTERNAL'&&<div className="op-steps">{[{label:'Solicitud',done:true},{label:'Documentación',done:documentSlots.every(s=>!!req.files[s])},{label:'Revisión',done:['IN_REVIEW','ISSUED','NEEDS_CORRECTION','REJECTED'].includes(req.status)},{label:'Póliza PDF',done:req.status==='ISSUED'&&!!req.pdf}].map((step,i)=><div key={step.label} className={step.done?'op-step-done':''}><span>{step.done?'✓':i+1}</span><strong>{step.label}</strong></div>)}</div>}
       {req.reason&&<p className="live-error">Observación de emisión: {req.reason}</p>}

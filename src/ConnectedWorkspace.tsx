@@ -1,3 +1,5 @@
+import ProgressiveDesk from './ProgressiveDesk';
+import {ClipboardList} from 'lucide-react';
 import XarconCredit from './XarconCredit';
 import AdminNavigation from './AdminNavigation';
 import AdminTrash from './AdminTrash';
@@ -171,7 +173,7 @@ function accessibleCollections(role:EnterpriseRole,admin:boolean):LiveCollection
 export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic,route}:{
  user:User;role:EnterpriseRole;admin:boolean;grantedRoles:EnterpriseRole[];grantedSections:Section[]|null;onPublic:()=>void;route:string;
 }) {
- const [section,setSection]=useState<Section|'roles-preview'|'registro-preview'|'sin-acceso'|'mail'|'mail-supervision'|'academy-admin'|'papelera'>('resumen');
+ const [section,setSection]=useState<Section|'roles-preview'|'registro-preview'|'sin-acceso'|'mail'|'mail-supervision'|'academy-admin'|'papelera'|'progressive'>('resumen');
  const [mobile,setMobile]=useState(false);
  const [sheet,setSheet]=useState<'more'|'activity'|null>(null);
  const [focusRequest,setFocusRequest]=useState<{id:string}|null>(null);
@@ -191,6 +193,9 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
  const canMail=admin||role!=='cliente';
  const activeTabs=admin?navigationByRole.direccion:(grantedSections!==null?grantedSections:navigationByRole[role]);
  const enterpriseAccess=permissions(admin,grantedRoles.length?grantedRoles:[role],activeTabs);
+ const progressiveSales=enterpriseAccess.sales&&enterpriseAccess.issuance;
+ const progressiveHelper=admin||activeTabs.includes('documentos')&&(grantedRoles.length?grantedRoles:[role]).some(r=>['direccion','operaciones','servicio','supervision'].includes(r));
+ const canProgressive=admin||progressiveSales||progressiveHelper;
  const enterprise=useEnterpriseRecords(user.uid,enterpriseAccess.canView,enterpriseAccess.wide,admin);
  const enterpriseMode=route==='modulo/clientes/emision'?'issuance':route==='modulo/polizas/renovaciones'?'renewals':route==='modulo/polizas'?'policies':'clients';
  const enterpriseCount=enterprise.requests.filter(r=>unseen(r,user.uid)||(enterpriseAccess.operator&&r.status==='SUBMITTED')).length;
@@ -233,7 +238,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
  const matches=(row:LiveRecord)=>JSON.stringify(row).toLowerCase().includes(search.toLowerCase());
  const filtered=(items:LiveRecord[])=>items.filter(matches);
  const name=roles.find(r=>r.id===role)?.label||role;
- const displaySection=section==='papelera'?'Papelera':section==='academy-admin'?'ACOS Academy':section==='mail'?'ACOS Mail':section==='mail-supervision'?'Supervisión de correo':section==='polizas'&&enterpriseMode==='renewals'?'Vigencias y renovaciones':section==='clientes'&&enterpriseMode==='issuance'?'Historial de pólizas':section==='roles-preview'?'Vista de colaboradores':section==='registro-preview'?'Registro de empleados':section==='sin-acceso'?'Acceso restringido':section==='equipo'&&route==='direccion/solicitudes'?'Solicitudes de incorporación':sections[section].label;
+ const displaySection=section==='progressive'?'Expedientes progresivos':section==='papelera'?'Papelera':section==='academy-admin'?'ACOS Academy':section==='mail'?'ACOS Mail':section==='mail-supervision'?'Supervisión de correo':section==='polizas'&&enterpriseMode==='renewals'?'Vigencias y renovaciones':section==='clientes'&&enterpriseMode==='issuance'?'Historial de pólizas':section==='roles-preview'?'Vista de colaboradores':section==='registro-preview'?'Registro de empleados':section==='sin-acceso'?'Acceso restringido':section==='equipo'&&route==='direccion/solicitudes'?'Solicitudes de incorporación':sections[section].label;
  const hasStaffRole=(allowed:EnterpriseRole[])=>admin||grantedRoles.some(r=>allowed.includes(r));
  const canSales=activeTabs.includes('prospectos')&&hasStaffRole(['direccion','ventas','supervision']);
  const canOperate=activeTabs.includes('polizas')&&hasStaffRole(['direccion','operaciones']);
@@ -252,6 +257,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
    if(window.matchMedia('(max-width:760px)').matches)window.scrollTo(0,0);
  };
  useEffect(()=>{
+   if(route==='modulo/expedientes-progresivos'){setSection(canProgressive?'progressive':'sin-acceso');return;}
    if(route==='modulo/correo'){setSection(canMail?'mail':'sin-acceso');return;}
    if(route==='direccion/papelera'){setSection(admin?'papelera':'sin-acceso');return;}
    if(route==='direccion/academy'){setSection(admin?'academy-admin':'sin-acceso');return;}
@@ -272,7 +278,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
      setSection(activeTabs.includes(tab)?tab:activeTabs[0]||'resumen');return;
    }
    setSection(activeTabs.includes('resumen')?'resumen':activeTabs[0]||'resumen');
- },[route,admin,activeTabs,enterpriseAccess.canView,canMail]);
+ },[route,admin,activeTabs,enterpriseAccess.canView,canMail,canProgressive]);
  function clearForm(){setForm({name:'',product:'Seguro de vida',amount:'',channel:'Web',type:'Consulta',detail:'',insurer:'INISER'});setModal(null);}
  async function submit(e:FormEvent) {
    e.preventDefault();setSubmitting(true);setError('');
@@ -304,6 +310,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
  if(admin)menuItems.push({key:'aprobaciones',label:'Solicitudes de personal',icon:UserRound,onClick:()=>special('direccion/solicitudes'),active:route==='direccion/solicitudes'},{key:'vistas',label:'Vista de colaboradores',icon:LayoutDashboard,onClick:()=>special('direccion/vistas'),active:section==='roles-preview'},{key:'registro',label:'Ver proceso de registro',icon:ShieldCheck,onClick:()=>special('registro'),active:section==='registro-preview'});
  if(canMail)menuItems.push({key:'correo',label:'ACOS Mail',icon:Mail,onClick:()=>special('modulo/correo'),active:section==='mail'});
  if(admin)menuItems.push({key:'correo-supervision',label:'Supervisión de correo',icon:MailCheck,onClick:()=>special('direccion/correo'),active:section==='mail-supervision'});
+ if(canProgressive)menuItems.push({key:'progressive',label:'Expedientes progresivos',icon:ClipboardList,onClick:()=>special('modulo/expedientes-progresivos'),active:section==='progressive'});
  if(admin)menuItems.push({key:'papelera',label:'Papelera',icon:Trash2,onClick:()=>special('direccion/papelera'),active:section==='papelera'});
  if(admin)menuItems.push({key:'academy',label:'ACOS Academy',icon:GraduationCap,onClick:()=>special('direccion/academy'),active:section==='academy-admin'});
  menuItems.push({key:'guia',label:'Guía de accesos',icon:LockKeyhole,onClick:()=>special('accesos')});
@@ -333,7 +340,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
   <aside className={'sidebar '+(mobile?'sidebar-open':'')}>
    <div className="sidebar-top"><div className="acos-sidebar-brand"><BrandLogo variant="negative" /></div><button className="mobile-close" onClick={()=>setMobile(false)} aria-label="Cerrar menú"><X size={19}/></button></div>
    <div className="sidebar-group-label">MÓDULOS</div>
-   <nav className="sidebar-nav" aria-label="Áreas del sistema">{admin?<AdminNavigation items={menuItems}/>:<>{activeTabs.flatMap(tab=>{const Icon=sections[tab].icon;const count=tab==='prospectos'?leads.length:tab==='polizas'?(enterpriseAccess.canView?enterprise.requests.filter(r=>r.status==='ISSUED').length:policies.length):tab==='solicitudes'?tickets.filter(t=>t.status!=='Resuelto').length:tab==='documentos'?documents.length:tab==='clientes'?enterprise.clients.length:0;const item=<button key={tab} className={'sidebar-item '+(section===tab&&!(tab==='clientes'&&enterpriseMode==='issuance')?'active':'')} onClick={()=>go(tab)}><Icon size={18}/><span>{sections[tab].label}</span>{count>0&&<i>{count}</i>}</button>;return tab==='clientes'&&enterpriseAccess.canView&&enterpriseAccess.issuance?[item,<button key="emision" className={'sidebar-item '+(section==='clientes'&&enterpriseMode==='issuance'?'active':'')} onClick={()=>special('modulo/clientes/emision')}><Bell size={18}/><span>Historial de pólizas</span>{enterpriseCount>0&&<i>{enterpriseCount}</i>}</button>]:[item];})}{canMail&&<button className={'sidebar-item '+(section==='mail'?'active':'')} onClick={()=>special('modulo/correo')}><Mail size={18}/><span>ACOS Mail</span></button>}</>}</nav>
+   <nav className="sidebar-nav" aria-label="Áreas del sistema">{admin?<AdminNavigation items={menuItems}/>:<>{activeTabs.flatMap(tab=>{const Icon=sections[tab].icon;const count=tab==='prospectos'?leads.length:tab==='polizas'?(enterpriseAccess.canView?enterprise.requests.filter(r=>r.status==='ISSUED').length:policies.length):tab==='solicitudes'?tickets.filter(t=>t.status!=='Resuelto').length:tab==='documentos'?documents.length:tab==='clientes'?enterprise.clients.length:0;const item=<button key={tab} className={'sidebar-item '+(section===tab&&!(tab==='clientes'&&enterpriseMode==='issuance')?'active':'')} onClick={()=>go(tab)}><Icon size={18}/><span>{sections[tab].label}</span>{count>0&&<i>{count}</i>}</button>;return tab==='clientes'&&enterpriseAccess.canView&&enterpriseAccess.issuance?[item,<button key="emision" className={'sidebar-item '+(section==='clientes'&&enterpriseMode==='issuance'?'active':'')} onClick={()=>special('modulo/clientes/emision')}><Bell size={18}/><span>Historial de pólizas</span>{enterpriseCount>0&&<i>{enterpriseCount}</i>}</button>]:[item];})}{canProgressive&&<button className={'sidebar-item '+(section==='progressive'?'active':'')} onClick={()=>special('modulo/expedientes-progresivos')}><ClipboardList size={18}/><span>Expedientes progresivos</span></button>}{canMail&&<button className={'sidebar-item '+(section==='mail'?'active':'')} onClick={()=>special('modulo/correo')}><Mail size={18}/><span>ACOS Mail</span></button>}</>}</nav>
    <div className="sidebar-spacer"/>
    <div className="live-sidebar-links">{!admin&&<button onClick={()=>special('accesos')}><ShieldCheck size={16}/> Guía de accesos</button>}<button onClick={onPublic}><ArrowLeft size={16}/> Sitio público</button><button onClick={()=>void signOut(auth)}><LogOut size={16}/> Cerrar sesión</button></div>
    <div className="sidebar-bottom"><strong className="live-brand-sign">X</strong><div><strong>ACOS · POWERED BY <XarconCredit/></strong><small>Gestión profesional de seguros</small></div></div>
@@ -347,6 +354,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
     {error&&<div className="live-error-banner"><LockKeyhole size={16}/><span>{error}</span><button onClick={()=>setError('')} aria-label="Cerrar error"><X size={16}/></button></div>}
     {notice&&<div className="live-success-banner"><CheckCircle2 size={17}/><span>{notice}</span><button onClick={()=>setNotice('')} aria-label="Cerrar aviso"><X size={16}/></button></div>}
     <div className="live-body">
+     {section==='progressive'&&canProgressive&&<ProgressiveDesk key={user.uid} user={user} admin={admin} sales={progressiveSales} helper={progressiveHelper} members={admin?members:[]} onSaved={ids=>{setFocusRequest({id:ids.policyId});special('modulo/clientes/emision');}}/>}
      {section==='papelera'&&admin&&<AdminTrash user={user} records={enterprise}/>}
      {section==='roles-preview'&&admin&&<RoleViewPreview/>}
      {section==='registro-preview'&&admin&&<RegistrationPreview/>}
@@ -373,7 +381,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
        </div><div className="live-quick-footer"><LockKeyhole size={14}/><span>La plataforma consulta Firestore según tus permisos.</span></div></section>
       </div></div></>}
      
-     {section!=='papelera'&&section!=='academy-admin'&&section!=='mail'&&section!=='mail-supervision'&&section!=='resumen'&&section!=='configuracion'&&section!=='roles-preview'&&section!=='registro-preview'&&section!=='sin-acceso'&&!(section==='equipo'&&route==='direccion/solicitudes')&&<>
+     {section!=='progressive'&&section!=='papelera'&&section!=='academy-admin'&&section!=='mail'&&section!=='mail-supervision'&&section!=='resumen'&&section!=='configuracion'&&section!=='roles-preview'&&section!=='registro-preview'&&section!=='sin-acceso'&&!(section==='equipo'&&route==='direccion/solicitudes')&&<>
       {(section==='prospectos'||section==='polizas'||section==='clientes')&&role!=='cliente'&&<details className="data-card ac-catalog-workspace"><summary>Catálogo de seguros ACOS <span>Personas y empresas · Explorar ↓</span></summary><InsuranceCatalogBrowser internal/></details>}
       <div className="live-search-row"><label><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar registros…" /></label><span><Database size={15}/> ORIGEN: FIRESTORE</span></div>
       {(section==='prospectos'||section==='polizas'&&!enterpriseAccess.canView||section==='documentos')&&(()=>{

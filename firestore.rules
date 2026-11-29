@@ -534,7 +534,7 @@ service cloud.firestore {
         let rev = string(next.revision);
         let e = next.history[rev];
         let correction = old.fields.keys().hasAny([e.key]);
-        return next.revision == old.revision + 1 && next.revision <= 100 &&
+        return next.revision is int && next.count is int && next.revision == old.revision + 1 && next.revision <= 100 &&
           next.history.diff(old.history).affectedKeys().hasOnly([rev]) && !old.history.keys().hasAny([rev]) &&
           e.keys().hasOnly(['key','value','skipped','uid','email','at','reason']) &&
           e.uid == request.auth.uid && e.email == request.auth.token.email && e.at == request.time &&

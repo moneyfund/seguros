@@ -1,3 +1,4 @@
+import type {RegistrationAudit} from './progressiveSchema';
 import { useEffect,useState } from 'react';
 import { collection,doc,onSnapshot,query,where,addDoc,setDoc,runTransaction,writeBatch,serverTimestamp, type DocumentReference } from 'firebase/firestore';
 import { ref,uploadBytesResumable,getBlob,getMetadata,deleteObject } from 'firebase/storage';
@@ -18,7 +19,7 @@ export type VehicleDetails={make:string;model:string;year:string;color:string;vi
 export const emptyProfile:CustomerProfile={documentType:'CEDULA',documentNumber:'',birthDate:'',nationality:'',occupation:'',department:'',address:'',alternatePhone:''};
 export const emptyVehicle:VehicleDetails={make:'',model:'',year:'',color:'',vin:'',use:'Particular'};
 export type Customer={id:string;fullName:string;email:string;phone:string;city:string;profile?:CustomerProfile;ownerUid:string;trial:true;archived?:boolean};
-export type RequestRecord={id:string;clientId:string;clientName:string;agentUid:string;insurerId:string;productKey:string;plate:string;vehicle?:VehicleDetails;status:IssuanceStatus;files:Record<Slot,string>;pdf:string;policyNumber:string;startDate:string;endDate:string;premiumCents:number;currency:'USD'|'NIO';operatorUid:string;reason:string;revision:number;agentSeenRevision:number;trial:true;source?:'EXTERNAL';registeredBy?:string;archived?:boolean};
+export type RequestRecord={id:string;clientId:string;clientName:string;agentUid:string;insurerId:string;productKey:string;plate:string;vehicle?:VehicleDetails;status:IssuanceStatus;files:Record<Slot,string>;pdf:string;policyNumber:string;startDate:string;endDate:string;premiumCents:number;currency:'USD'|'NIO';operatorUid:string;reason:string;revision:number;agentSeenRevision:number;trial:true;source?:'EXTERNAL';registeredBy?:string;registrationAudit?:RegistrationAudit;archived?:boolean};
 const root=(name:string)=>collection(db,'companies',companyId,name);
 const requestDoc=(id:string)=>doc(root('enterpriseIssuance'),id);
 const path=(id:string,name:string)=>'companies/'+companyId+'/enterpriseTrial/'+id+'/'+name;
