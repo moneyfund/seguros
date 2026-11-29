@@ -505,7 +505,7 @@ service cloud.firestore {
           'use':['Particular','Comercial','Taxi','Motocicleta','Otro'],'insurerId':['iniser','assa','america','lafise','mapfre'],
           'currency':['USD','NIO'],'confirmed':['SI']};
         let lengths = {'fullName':120,'documentNumber':40,'nationality':60,'occupation':100,'email':150,
-          'phone':32,'alternatePhone':32,'department':80,'city':100,'address':240,'plate':24,'make':60,'model':80,'color':40,'vin':40};
+          'phone':32,'alternatePhone':32,'department':80,'city':100,'address':240,'plate':24,'make':60,'model':80,'color':40,'vin':40,'policyNumber':100};
         return e.skipped is bool && (e.skipped ?
           k in ['nationality','occupation','birthDate','email','phone','alternatePhone','department','city','address','vin'] && v == '' :
           k == 'premiumCents' ? v is int && v >= 0 && v <= 1000000000 :
