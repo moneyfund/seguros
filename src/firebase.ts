@@ -1,5 +1,6 @@
-import { getApp, getApps, initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { getApps, initializeApp } from 'firebase/app';
+import { getAuth, initializeAuth, browserSessionPersistence, browserPopupRedirectResolver } from 'firebase/auth';
+import {isIndependentSession,INDEPENDENT_APP_NAME} from './sessionMode';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
@@ -18,8 +19,15 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || 'G-XZYW8JEBZD',
 };
 
-export const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
-export const auth = getAuth(firebaseApp);
+// A separate app name isolates credentials from default local persistence.
+// Auth, Firestore and Storage retain the same project and authenticated identity.
+export const independentSession=typeof window!=='undefined'&&isIndependentSession(window.location.search);
+const appName=independentSession?INDEPENDENT_APP_NAME:'[DEFAULT]';
+const existingApp=getApps().find(app=>app.name===appName);
+export const firebaseApp=existingApp||(independentSession?initializeApp(firebaseConfig,appName):initializeApp(firebaseConfig));
+export const auth=independentSession&&!existingApp
+ ? initializeAuth(firebaseApp,{persistence:browserSessionPersistence,popupRedirectResolver:browserPopupRedirectResolver})
+ : getAuth(firebaseApp);
 export const db = getFirestore(firebaseApp);
 export const storage = getStorage(firebaseApp);
 export const companyId = 'main' as const;

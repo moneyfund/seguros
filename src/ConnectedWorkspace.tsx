@@ -1,3 +1,5 @@
+import {IndependentSessionLink,IndependentSessionNotice} from './IndependentSessionLink';
+import {isIndependentSession,preserveIndependentSession} from './sessionMode';
 import XarconCredit from './XarconCredit';
 import AdminNavigation from './AdminNavigation';
 import AdminTrash from './AdminTrash';
@@ -93,7 +95,7 @@ function AuthBox({ user, stage, onRetry, onRequest, onBack, registrationMode, ad
 }) {
  const [register,setRegister]=useState(registrationMode);
  useEffect(()=>{setRegister(registrationMode);},[registrationMode]);
- const googleLogin=()=>action(async()=>{ await signInWithPopup(auth,new GoogleAuthProvider()); });
+ const googleLogin=()=>action(async()=>{const provider=new GoogleAuthProvider();if(isIndependentSession(window.location.search))provider.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,provider);});
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const [email,setEmail]=useState('');
@@ -125,7 +127,7 @@ function AuthBox({ user, stage, onRetry, onRequest, onBack, registrationMode, ad
   </nav>
   <div className="live-auth-decoration"><div className="live-auth-orbit"/><ShieldCheck size={72} strokeWidth={1}/></div><div className="live-auth-card">
   <button className="live-back" onClick={onBack}><ArrowLeft size={16}/> Volver a la web</button>
-  <div className="live-auth-brand acos-auth-logo"><BrandLogo variant="primary" /><span>ÁREA EMPRESARIAL SEGURA</span></div>
+  <div className="live-auth-brand acos-auth-logo"><BrandLogo variant="primary" /><span>ÁREA EMPRESARIAL SEGURA</span></div><IndependentSessionNotice/>
   {adminRouteBlocked&&<div className="acos-admin-guard" role="status">
     <LockKeyhole size={19}/>
     <div><strong>{user?'Esta cuenta no tiene acceso a Dirección.':'Acceso exclusivo de Dirección'}</strong>
@@ -151,7 +153,7 @@ function AuthBox({ user, stage, onRetry, onRequest, onBack, registrationMode, ad
   {stage==='pending'&&<div className="live-auth-title"><span>ACCESO POR APROBAR</span><h1>Tu solicitud está en revisión.</h1><p>La dirección de la empresa debe autorizar tu perfil. Podrás entrar cuando se apruebe tu cuenta.</p><button disabled={busy} className="btn btn-dark full" onClick={()=>action(onRetry)}>Comprobar acceso <RefreshCw size={16}/></button>{error&&<p className="live-error">{error}</p>}</div>}
   </>}
   {user&&<button className="live-switch" onClick={()=>void signOut(auth)}>Cerrar sesión · {user.email}</button>}
-  <div className="live-auth-foot"><LockKeyhole size={14}/> Tus permisos se validan en Firebase, no en la interfaz.</div>
+  <div className="acos-independent-auth-links"><IndependentSessionLink destination={adminHost?'admin':'portal'} label="Abrir sesión independiente"/><small>Para utilizar otra cuenta sin cerrar tu sesión habitual, abre este enlace en una pestaña nueva.</small></div><div className="live-auth-foot"><LockKeyhole size={14}/> Tus permisos se validan en Firebase, no en la interfaz.</div>
  </div><p className="live-auth-copyright">ACOS · PLATAFORMA EMPRESARIAL · <XarconCredit/> 2026</p></div>;
 }
 type EntryModal = 'lead' | 'ticket' | 'policy' | 'file' | null;
@@ -335,12 +337,12 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
    <div className="sidebar-group-label">MÓDULOS</div>
    <nav className="sidebar-nav" aria-label="Áreas del sistema">{admin?<AdminNavigation items={menuItems}/>:<>{activeTabs.flatMap(tab=>{const Icon=sections[tab].icon;const count=tab==='prospectos'?leads.length:tab==='polizas'?(enterpriseAccess.canView?enterprise.requests.filter(r=>r.status==='ISSUED').length:policies.length):tab==='solicitudes'?tickets.filter(t=>t.status!=='Resuelto').length:tab==='documentos'?documents.length:tab==='clientes'?enterprise.clients.length:0;const item=<button key={tab} className={'sidebar-item '+(section===tab&&!(tab==='clientes'&&enterpriseMode==='issuance')?'active':'')} onClick={()=>go(tab)}><Icon size={18}/><span>{sections[tab].label}</span>{count>0&&<i>{count}</i>}</button>;return tab==='clientes'&&enterpriseAccess.canView&&enterpriseAccess.issuance?[item,<button key="emision" className={'sidebar-item '+(section==='clientes'&&enterpriseMode==='issuance'?'active':'')} onClick={()=>special('modulo/clientes/emision')}><Bell size={18}/><span>Historial de pólizas</span>{enterpriseCount>0&&<i>{enterpriseCount}</i>}</button>]:[item];})}{canMail&&<button className={'sidebar-item '+(section==='mail'?'active':'')} onClick={()=>special('modulo/correo')}><Mail size={18}/><span>ACOS Mail</span></button>}</>}</nav>
    <div className="sidebar-spacer"/>
-   <div className="live-sidebar-links">{!admin&&<button onClick={()=>special('accesos')}><ShieldCheck size={16}/> Guía de accesos</button>}<button onClick={onPublic}><ArrowLeft size={16}/> Sitio público</button><button onClick={()=>void signOut(auth)}><LogOut size={16}/> Cerrar sesión</button></div>
+   <div className="live-sidebar-links"><IndependentSessionLink/>{!admin&&<button onClick={()=>special('accesos')}><ShieldCheck size={16}/> Guía de accesos</button>}<button onClick={onPublic}><ArrowLeft size={16}/> Sitio público</button><button onClick={()=>void signOut(auth)}><LogOut size={16}/> Cerrar sesión</button></div>
    <div className="sidebar-bottom"><strong className="live-brand-sign">X</strong><div><strong>ACOS · POWERED BY <XarconCredit/></strong><small>Gestión profesional de seguros</small></div></div>
   </aside>
   <div className="app-main">
    <MobileHeader title={displaySection} home={section==='resumen'} initials={(user.displayName||user.email||'AC').slice(0,2).toUpperCase()} attention={attention} onActivity={()=>setSheet('activity')} onMore={()=>setSheet('more')}/>
-   <header className="app-topbar"><div className="breadcrumbs"><button className="mobile-menu" onClick={()=>setMobile(true)} aria-label="Abrir menú"><Menu size={23}/></button><span>Empresa</span><ChevronRight size={14}/><strong>{displaySection}</strong></div><div className="topbar-right"><span className="demo-top-note"><span/> SESIÓN VERIFICADA</span><button className="live-top-docs" title="Ir al centro documental" onClick={()=>go('documentos')}><FileText size={16}/><span>Documentos</span></button><button className="live-top-signout" title="Cerrar sesión" onClick={()=>void signOut(auth)}><LogOut size={15}/></button><span className="topbar-avatar">{(user.displayName||user.email||'US').slice(0,2).toUpperCase()}</span></div></header>
+   <header className="app-topbar"><div className="breadcrumbs"><button className="mobile-menu" onClick={()=>setMobile(true)} aria-label="Abrir menú"><Menu size={23}/></button><span>Empresa</span><ChevronRight size={14}/><strong>{displaySection}</strong></div><div className="topbar-right"><span className="demo-top-note"><span/> {isIndependentSession(window.location.search)?'SESIÓN INDEPENDIENTE':'SESIÓN VERIFICADA'}</span><button className="live-top-docs" title="Ir al centro documental" onClick={()=>go('documentos')}><FileText size={16}/><span>Documentos</span></button><button className="live-top-signout" title="Cerrar sesión" onClick={()=>void signOut(auth)}><LogOut size={15}/></button><span className="topbar-avatar">{(user.displayName||user.email||'US').slice(0,2).toUpperCase()}</span></div></header>
    <main className="workspace live-workspace">
     <div className="date-line"><CalendarClock size={15}/> ACOS · PLATAFORMA EMPRESARIAL <span className="live-crumb-separator">/</span> {name.toUpperCase()} <span className="live-crumb-separator">/</span> {displaySection.toUpperCase()}</div>
     <div className={"live-title-row "+(section==="resumen"?"acos-home-title":"")}><div><h1>{displaySection}</h1><p className="acos-desktop-copy">Registros sincronizados con tu espacio privado. Acceso y operaciones sujetos a permisos.</p></div><div className="live-actions">{section==='prospectos'&&canSales&&<button className="btn btn-dark" onClick={()=>setModal('lead')}><Plus size={16}/> Nueva oportunidad</button>}{section==='solicitudes'&&<button className="btn btn-dark" onClick={()=>setModal('ticket')}><Plus size={16}/> Nueva solicitud</button>}{section==='documentos'&&canUpload&&<button className="btn btn-dark" onClick={()=>setModal('file')}><CloudUpload size={16}/> Subir archivo</button>}</div></div>
@@ -403,7 +405,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
      {section==='academy-admin'&&admin&&<AcademyAdmin/>}
      {section==='mail'&&canMail&&<AcosMail key={user.uid+':mail'} user={user} admin={admin} members={[]} oversight={false}/>}
      {section==='mail-supervision'&&admin&&<AcosMail key={user.uid+':supervision'} user={user} admin={admin} members={members} oversight/>}
-     {section==='configuracion'&&<div className="data-card live-narrow"><div className="live-feature-details"><h3>Sesión ACOS autorizada</h3>{admin&&<p><ShieldCheck size={16}/> Administración general · Acceso completo</p>}<p><LockKeyhole size={16}/> {user.email}</p><p><ShieldCheck size={16}/> {name}</p><p><Database size={16}/> Proyecto Firebase: seguros-d1a86</p><p><CheckCircle2 size={16}/> Correo verificado</p><small>Las reglas de Firestore y Storage deben desplegarse desde Firebase. Un rol mostrado aquí nunca sustituye la validación en el servidor.</small></div></div>}
+     {section==='configuracion'&&<div className="data-card live-narrow"><div className="live-feature-details"><h3>Sesión ACOS autorizada</h3><IndependentSessionNotice/><IndependentSessionLink/>{admin&&<p><ShieldCheck size={16}/> Administración general · Acceso completo</p>}<p><LockKeyhole size={16}/> {user.email}</p><p><ShieldCheck size={16}/> {name}</p><p><Database size={16}/> Proyecto Firebase: seguros-d1a86</p><p><CheckCircle2 size={16}/> Correo verificado</p><small>Las reglas de Firestore y Storage deben desplegarse desde Firebase. Un rol mostrado aquí nunca sustituye la validación en el servidor.</small></div></div>}
     </div><footer className="workspace-footer"><span>ACOS · SISTEMA DE GESTIÓN EMPRESARIAL</span><span>Acceso por rol validado con Firebase Authentication</span></footer>
    </main>
   </div>
@@ -496,7 +498,7 @@ export default function ConnectedWorkspace({onPublic}:{onPublic:()=>void}){
  },[stage,user,admin,clientBlocked,route,role]);
  if(route==='accesos')return <AccessFlowGuide onPublic={onPublic}/>;
  if(stage==='active'&&user&&((adminRequired&&!admin)||departmentBlocked||clientBlocked)){
-   return <div className="live-auth-screen"><div className="live-auth-card"><BrandLogo variant="primary"/><div className="live-auth-title"><span>ACOS · ACCESO RESTRINGIDO</span><h1>Acceso no autorizado</h1><p>Tu cuenta no tiene los permisos requeridos para este entorno.</p></div><button className="btn btn-dark full" onClick={()=>void signOut(auth)}>Cambiar cuenta</button><button className="btn btn-soft full" onClick={()=>window.location.assign(clientBlocked?'https://clientes.acosseguros.com':'https://portal.acosseguros.com')}>Ir a mi espacio</button><button className="live-switch" onClick={onPublic}>Volver al sitio público</button></div></div>;
+   return <div className="live-auth-screen"><div className="live-auth-card"><BrandLogo variant="primary"/><div className="live-auth-title"><span>ACOS · ACCESO RESTRINGIDO</span><h1>Acceso no autorizado</h1><p>Tu cuenta no tiene los permisos requeridos para este entorno.</p></div><button className="btn btn-dark full" onClick={()=>void signOut(auth)}>Cambiar cuenta</button><button className="btn btn-soft full" onClick={()=>window.location.assign(preserveIndependentSession(clientBlocked?'https://clientes.acosseguros.com':'https://portal.acosseguros.com/acceso',window.location.search))}>Ir a mi espacio</button><button className="live-switch" onClick={onPublic}>Volver al sitio público</button></div></div>;
  }
  return stage==='loading'?<div className="live-loading"><ShieldCheck size={40}/><span>{loadingText}</span></div>
  :stage==='active'&&user?<LivePanel key={user.uid} user={user} role={role} admin={admin} grantedRoles={grantedRoles} grantedSections={grantedSections} onPublic={onPublic} route={route}/>
