@@ -1,4 +1,5 @@
 import {after,before,test} from 'node:test';
+import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
 import {collection,doc,getDoc,getDocs,query,setDoc,updateDoc,deleteDoc,where,serverTimestamp,writeBatch} from 'firebase/firestore';
@@ -95,7 +96,9 @@ test('External registration is atomic and corrections belong exclusively to veri
  const a=ctx(aUid),b=ctx(bUid),o=ctx(oUid),owner=env.authenticatedContext('owner-registry',{email:'amyblandon171@gmail.com',email_verified:true}).firestore();
  await env.withSecurityRulesDisabled(async c=>{await setDoc(d(c.firestore(),'settings/enterpriseTrial'),{enabled:true});});
  const external=(uid,id)=>({...draft(uid,id),source:'EXTERNAL',registeredBy:uid,status:'ISSUED',policyNumber:'TEST-EXTERNAL',startDate:'2026-11-01',endDate:'2027-11-01',premiumCents:10000,vehicle:{make:'Prueba',model:'Modelo',year:'2020',color:'Azul',vin:'TEST',use:'Particular'}});
- const batch=writeBatch(a);batch.set(d(a,'enterpriseClients/external'),client(aUid));batch.set(d(a,'enterpriseIssuance/external'),external(aUid,'external'));await assertSucceeds(batch.commit());
+ const batch=writeBatch(a);batch.set(d(a,'enterpriseClients/external'),client(aUid));batch.set(d(a,'enterpriseIssuance/external'),external(aUid,'external'));await assertFails(batch.commit());
+ // Historical external records remain editable; new external policies require progressive audit.
+ await env.withSecurityRulesDisabled(async c=>{const db=c.firestore();await setDoc(d(db,'enterpriseClients/external'),client(aUid));await setDoc(d(db,'enterpriseIssuance/external'),external(aUid,'external'));});
  await assertFails(setDoc(d(b,'enterpriseIssuance/forged-external'),external(bUid,'external')));
  await assertFails(setDoc(d(o,'enterpriseIssuance/operator-external'),external(oUid,'external')));
  await assertFails(updateDoc(d(a,'enterpriseClients/external'),{fullName:'No autorizado'}));
@@ -111,7 +114,7 @@ test('External registration is atomic and corrections belong exclusively to veri
  await assertFails(updateDoc(d(a,'enterpriseIssuance/external'),{archived:true,...meta}));
  await assertSucceeds(updateDoc(d(owner,'enterpriseIssuance/external'),{archived:true,...meta}));
  await assertFails(updateDoc(d(a,'enterpriseIssuance/external'),{files:{front:docs.front,back:'',registration:''},updatedAt:serverTimestamp()}));
- const assigned=writeBatch(owner);assigned.set(d(owner,'enterpriseClients/assigned'),client(bUid));assigned.set(d(owner,'enterpriseIssuance/assigned'),{...external(bUid,'assigned'),registeredBy:'owner-registry'});await assertSucceeds(assigned.commit());
+ await env.withSecurityRulesDisabled(async c=>{const db=c.firestore();await setDoc(d(db,'enterpriseClients/assigned'),client(bUid));await setDoc(d(db,'enterpriseIssuance/assigned'),{...external(bUid,'assigned'),registeredBy:'owner-registry'});});
  await assertSucceeds(getDoc(d(b,'enterpriseIssuance/assigned')));await assertFails(getDoc(d(a,'enterpriseIssuance/assigned')));
 });
 
@@ -143,4 +146,47 @@ test('Administrative trash: atomic movement, restricted reads, restore and irrev
  const clientRestore=writeBatch(owner);clientRestore.set(clientRef,{...clientData,archived:false});clientRestore.delete(clientBin);await assertSucceeds(clientRestore.commit());
  const clientMoveAgain=writeBatch(owner);clientMoveAgain.set(clientBin,{...envelope,record:{...clientData,archived:false}});clientMoveAgain.delete(clientRef);await assertSucceeds(clientMoveAgain.commit());
  await assertSucceeds(updateDoc(clientBin,{purging:true}));await assertSucceeds(deleteDoc(clientBin));
+});
+
+test('Progressive registration: ordered writes, immutable attribution, handoff, atomic final registration',async()=>{
+ const a=ctx(aUid),b=ctx(bUid),o=ctx(oUid),s=ctx(serviceUid),owner=env.authenticatedContext('owner-progress',{email:'amyblandon171@gmail.com',email_verified:true}).firestore();
+ await env.withSecurityRulesDisabled(async c=>setDoc(d(c.firestore(),'settings/enterpriseTrial'),{enabled:true}));
+ const id='progressive-integration',path='enterpriseProgressive/'+id;
+ const empty={version:1,ownerUid:aUid,existingClientId:'',clientName:'',createdBy:aUid,createdByEmail:aUid+'@example.test',createdAt:serverTimestamp(),updatedAt:serverTimestamp(),count:0,revision:0,fields:{},history:{},helpStatus:'SELF',helpMessage:'',requestedBy:'',requestedAt:null,assignedUid:'',assignedBy:'',assignedAt:null};
+ await assertFails(setDoc(d(a,'enterpriseProgressive/forged-owner'),{...empty,ownerUid:bUid}));
+ await assertFails(setDoc(d(b,'enterpriseProgressive/forged-author'),empty));
+ await assertSucceeds(setDoc(d(a,path),empty));
+ await assertFails(getDoc(d(b,path)));await assertFails(getDoc(d(o,path)));await assertFails(getDocs(collection(a,base+'enterpriseProgressive')));
+ await assertSucceeds(getDocs(q(a,'enterpriseProgressive','ownerUid',aUid)));
+ async function edit(db,uid,key,value,{skip=false,reason='',spoof=false,override={}}={}){
+  const ref=d(db,path),old=(await getDoc(ref)).data(),revision=old.revision+1;
+  const e={key,value,skipped:skip,uid:spoof?bUid:uid,email:uid+'@example.test',at:serverTimestamp(),reason};
+  return updateDoc(ref,{fields:{...old.fields,[key]:e},history:{...old.history,[String(revision)]:e},revision,count:old.count+(old.fields[key]?0:1),updatedAt:serverTimestamp(),...override});
+ }
+ await assertFails(edit(a,aUid,'documentNumber','SKIP-TEST'));
+ await assertFails(edit(a,aUid,'fullName','Nombre falso',{spoof:true}));
+ await assertFails(edit(a,aUid,'fullName','',{skip:true}));
+ await assertSucceeds(edit(a,aUid,'fullName','Cliente progresivo de ensayo'));
+ await assertSucceeds(edit(a,aUid,'documentType','CEDULA'));
+ await assertSucceeds(edit(a,aUid,'documentNumber','FICTICIA-01'));
+ await assertFails(updateDoc(d(a,path),{count:26,updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(d(a,path),{assignedUid:oUid,helpStatus:'ASSIGNED',assignedBy:aUid,assignedAt:serverTimestamp(),updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(d(a,path),{helpStatus:'REQUESTED',helpMessage:'Completar con expediente de ensayo',requestedBy:aUid,requestedAt:serverTimestamp(),updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(d(owner,path),{helpStatus:'ASSIGNED',assignedUid:financeUid,assignedBy:'owner-progress',assignedAt:serverTimestamp(),updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(d(owner,path),{helpStatus:'ASSIGNED',assignedUid:oUid,assignedBy:'owner-progress',assignedAt:serverTimestamp(),updatedAt:serverTimestamp()}));
+ await assertSucceeds(getDocs(q(o,'enterpriseProgressive','assignedUid',oUid)));await assertSucceeds(getDoc(d(o,path)));await assertFails(getDoc(d(s,path)));
+ const values=[['nationality','Nicaragüense'],['occupation',''],['birthDate','1990-01-01'],['email',''],['phone','88888888'],['alternatePhone',''],['department','Matagalpa'],['city','Matagalpa'],['address',''],['plate','MT12345'],['make','Toyota'],['model','Hilux'],['year','2020'],['color','Blanco'],['vin','TEST-12345'],['use','Particular'],['insurerId','iniser'],['policyNumber','TEST-PROGRESSIVE'],['startDate','2026-11-01'],['endDate','2027-11-01'],['premiumCents',10000],['currency','USD'],['confirmed','SI']];
+ for(const [key,value] of values){console.log('Validating progressive field: '+key);await assertSucceeds(edit(o,oUid,key,value,{skip:value===''}));}
+ const beforeCorrection=(await getDoc(d(a,path))).data();assert.equal(beforeCorrection.count,26);assert.equal(beforeCorrection.fields.fullName.uid,aUid);assert.equal(beforeCorrection.fields.plate.uid,oUid);
+ await assertFails(edit(o,oUid,'plate','MT12346'));
+ await assertSucceeds(edit(o,oUid,'plate','MT12346',{reason:'Corregir dígito de prueba'}));
+ const completed=(await getDoc(d(a,path))).data();assert.equal(completed.count,26);assert.equal(completed.revision,27);assert.equal(completed.history['1'].uid,aUid);assert.equal(completed.history['13'].value,'MT12345');
+ await assertFails(updateDoc(d(a,path),{history:{},updatedAt:serverTimestamp()}));await assertFails(deleteDoc(d(a,path)));
+ const audit={version:1,existingClientId:'',ownerUid:aUid,createdBy:aUid,createdByEmail:aUid+'@example.test',createdAt:completed.createdAt,count:26,fields:completed.fields,history:completed.history,helpMessage:completed.helpMessage,requestedBy:completed.requestedBy,requestedAt:completed.requestedAt,assignedUid:completed.assignedUid,assignedBy:completed.assignedBy,assignedAt:completed.assignedAt};
+ const person={fullName:'Cliente progresivo de ensayo',email:'',phone:'88888888',city:'Matagalpa',profile:{documentType:'CEDULA',documentNumber:'FICTICIA-01',birthDate:'1990-01-01',nationality:'Nicaragüense',occupation:'',department:'Matagalpa',address:'',alternatePhone:''},ownerUid:aUid,trial:true,createdAt:serverTimestamp()};
+ const policy={...draft(aUid,id),clientName:person.fullName,plate:'MT12346',vehicle:{make:'Toyota',model:'Hilux',year:'2020',color:'Blanco',vin:'TEST-12345',use:'Particular'},status:'ISSUED',source:'EXTERNAL',registeredBy:aUid,policyNumber:'TEST-PROGRESSIVE',startDate:'2026-11-01',endDate:'2027-11-01',premiumCents:10000,registrationAudit:audit};
+ function finish(db,record=policy){const batch=writeBatch(db);batch.set(d(db,'enterpriseClients/'+id),person);batch.set(d(db,'enterpriseIssuance/'+id),record);batch.delete(d(db,path));return batch.commit();}
+ await assertFails(finish(o,{...policy,registeredBy:oUid}));await assertFails(finish(a,{...policy,plate:'FORGED'}));console.log('Validating atomic progressive finalization');await assertSucceeds(finish(a));
+ const registered=(await getDoc(d(owner,'enterpriseIssuance/'+id))).data();assert.equal(registered.registrationAudit.fields.plate.uid,oUid);assert.equal(registered.registrationAudit.fields.fullName.uid,aUid);
+ await assertFails(updateDoc(d(owner,'enterpriseIssuance/'+id),{registrationAudit:{}}));assert.equal((await getDoc(d(owner,path))).exists(),false);
 });

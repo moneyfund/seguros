@@ -3,7 +3,7 @@ import {Search,ChevronDown,Check} from 'lucide-react';
 import type {VehicleDetails} from './enterpriseTrial';
 import {vehicleMakes,modelsForMake,filterVehicleOptions,vehicleSearchKey} from './vehicleCatalog';
 import './vehicle-selector.css';
-function SearchableField({label,value,onChange,options,max,placeholder,emptyMessage}:{label:string;value:string;onChange:(value:string)=>void;options:readonly string[];max:number;placeholder:string;emptyMessage:string}){
+export function SearchableField({label,value,onChange,options,max,placeholder,emptyMessage}:{label:string;value:string;onChange:(value:string)=>void;options:readonly string[];max:number;placeholder:string;emptyMessage:string}){
  const [open,setOpen]=useState(false),[search,setSearch]=useState(''),[active,setActive]=useState(-1);
  const id=useId(),input=useRef<HTMLInputElement>(null),wrap=useRef<HTMLDivElement>(null);
  const filtered=filterVehicleOptions(options,search);

@@ -3,7 +3,7 @@ import {ChevronDown,Users,ShieldCheck,Wallet,UserRound,Mail,type LucideIcon} fro
 import type {MobileItem} from './MobileWorkspace';
 import './admin-navigation.css';
 const groups:{id:string;label:string;icon:LucideIcon;keys:string[]}[]=[
- {id:'commercial',label:'Clientes y ventas',icon:Users,keys:['clientes','prospectos','solicitudes']},
+ {id:'commercial',label:'Clientes y ventas',icon:Users,keys:['clientes','progressive','prospectos','solicitudes']},
  {id:'policies',label:'Pólizas y documentos',icon:ShieldCheck,keys:['polizas','emision','renovaciones','documentos']},
  {id:'finance',label:'Finanzas y administración',icon:Wallet,keys:['finanzas','configuracion','papelera']},
  {id:'team',label:'Equipo y accesos',icon:UserRound,keys:['equipo','aprobaciones','vistas','registro','guia']},
