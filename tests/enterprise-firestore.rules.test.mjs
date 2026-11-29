@@ -176,7 +176,7 @@ test('Progressive registration: ordered writes, immutable attribution, handoff, 
  await assertSucceeds(updateDoc(d(owner,path),{helpStatus:'ASSIGNED',assignedUid:oUid,assignedBy:'owner-progress',assignedAt:serverTimestamp(),updatedAt:serverTimestamp()}));
  await assertSucceeds(getDocs(q(o,'enterpriseProgressive','assignedUid',oUid)));await assertSucceeds(getDoc(d(o,path)));await assertFails(getDoc(d(s,path)));
  const values=[['nationality','Nicaragüense'],['occupation',''],['birthDate','1990-01-01'],['email',''],['phone','88888888'],['alternatePhone',''],['department','Matagalpa'],['city','Matagalpa'],['address',''],['plate','MT12345'],['make','Toyota'],['model','Hilux'],['year','2020'],['color','Blanco'],['vin','TEST-12345'],['use','Particular'],['insurerId','iniser'],['policyNumber','TEST-PROGRESSIVE'],['startDate','2026-11-01'],['endDate','2027-11-01'],['premiumCents',10000],['currency','USD'],['confirmed','SI']];
- for(const [key,value] of values)await assertSucceeds(edit(o,oUid,key,value,{skip:value===''}));
+ for(const [key,value] of values){console.log('Validating progressive field: '+key);await assertSucceeds(edit(o,oUid,key,value,{skip:value===''}));}
  const beforeCorrection=(await getDoc(d(a,path))).data();assert.equal(beforeCorrection.count,26);assert.equal(beforeCorrection.fields.fullName.uid,aUid);assert.equal(beforeCorrection.fields.plate.uid,oUid);
  await assertFails(edit(o,oUid,'plate','MT12346'));
  await assertSucceeds(edit(o,oUid,'plate','MT12346',{reason:'Corregir dígito de prueba'}));
@@ -186,7 +186,7 @@ test('Progressive registration: ordered writes, immutable attribution, handoff, 
  const person={fullName:'Cliente progresivo de ensayo',email:'',phone:'88888888',city:'Matagalpa',profile:{documentType:'CEDULA',documentNumber:'FICTICIA-01',birthDate:'1990-01-01',nationality:'Nicaragüense',occupation:'',department:'Matagalpa',address:'',alternatePhone:''},ownerUid:aUid,trial:true,createdAt:serverTimestamp()};
  const policy={...draft(aUid,id),clientName:person.fullName,plate:'MT12346',vehicle:{make:'Toyota',model:'Hilux',year:'2020',color:'Blanco',vin:'TEST-12345',use:'Particular'},status:'ISSUED',source:'EXTERNAL',registeredBy:aUid,policyNumber:'TEST-PROGRESSIVE',startDate:'2026-11-01',endDate:'2027-11-01',premiumCents:10000,registrationAudit:audit};
  function finish(db,record=policy){const batch=writeBatch(db);batch.set(d(db,'enterpriseClients/'+id),person);batch.set(d(db,'enterpriseIssuance/'+id),record);batch.delete(d(db,path));return batch.commit();}
- await assertFails(finish(o,{...policy,registeredBy:oUid}));await assertFails(finish(a,{...policy,plate:'FORGED'}));await assertSucceeds(finish(a));
+ await assertFails(finish(o,{...policy,registeredBy:oUid}));await assertFails(finish(a,{...policy,plate:'FORGED'}));console.log('Validating atomic progressive finalization');await assertSucceeds(finish(a));
  const registered=(await getDoc(d(owner,'enterpriseIssuance/'+id))).data();assert.equal(registered.registrationAudit.fields.plate.uid,oUid);assert.equal(registered.registrationAudit.fields.fullName.uid,aUid);
  await assertFails(updateDoc(d(owner,'enterpriseIssuance/'+id),{registrationAudit:{}}));assert.equal((await getDoc(d(owner,path))).exists(),false);
 });

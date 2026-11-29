@@ -472,11 +472,11 @@ service cloud.firestore {
       function progressiveSales() { return enterpriseSales() && hasView('polizas'); }
       function progressiveHelper() { return hasView('documentos') && hasRole(['direccion','operaciones','servicio','supervision']); }
       function progressiveAccess(d) {
-        return isOwner() || (progressiveSales() && d.ownerUid == request.auth.uid) ||
-          (progressiveHelper() && d.assignedUid == request.auth.uid);
+        return isOwner() || (d.ownerUid == request.auth.uid && progressiveSales()) ||
+          (d.assignedUid == request.auth.uid && progressiveHelper());
       }
       function progressiveFinish(d) {
-        return (isOwner() || (progressiveSales() && d.ownerUid == request.auth.uid)) &&
+        return (isOwner() || (d.ownerUid == request.auth.uid && progressiveSales())) &&
           d.count == progressiveOrder(d).size() && d.fields.confirmed.value == 'SI';
       }
       function progressiveEligibleHelper(uid) {
@@ -499,54 +499,43 @@ service cloud.firestore {
             get(enterpriseCustomerPath(d.existingClientId)).data.fullName == d.clientName);
       }
       function progressiveValue(e,d) {
+        let k = e.key;
+        let v = e.value;
+        let options = {'documentType':['CEDULA','PASAPORTE','RESIDENCIA','RUC','OTRO'],
+          'use':['Particular','Comercial','Taxi','Motocicleta','Otro'],'insurerId':['iniser','assa','america','lafise','mapfre'],
+          'currency':['USD','NIO'],'confirmed':['SI']};
+        let lengths = {'fullName':120,'documentNumber':40,'nationality':60,'occupation':100,'email':150,
+          'phone':32,'alternatePhone':32,'department':80,'city':100,'address':240,'plate':24,'make':60,'model':80,'color':40,'vin':40};
         return e.skipped is bool && (e.skipped ?
-          e.key in ['nationality','occupation','birthDate','email','phone','alternatePhone','department','city','address','vin'] && e.value == '' :
-          (
-          (e.key == 'fullName' && validString(e.value,2,120) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'documentType' && e.value in ['CEDULA','PASAPORTE','RESIDENCIA','RUC','OTRO']) ||
-          (e.key == 'documentNumber' && validString(e.value,1,40) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'nationality' && validString(e.value,1,60) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'occupation' && validString(e.value,1,100) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'birthDate' && validString(e.value,10,10) && e.value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')) ||
-          (e.key == 'email' && validString(e.value,1,150) && e.value.matches('[^@ ]+@[^@ ]+[.][^@ ]+')) ||
-          (e.key == 'phone' && validString(e.value,1,32) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'alternatePhone' && validString(e.value,1,32) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'department' && validString(e.value,1,80) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'city' && validString(e.value,1,100) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'address' && validString(e.value,1,240) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'plate' && validString(e.value,1,24) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'make' && validString(e.value,1,60) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'model' && validString(e.value,1,80) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'year' && validString(e.value,4,4) && e.value.matches('[0-9]{4}')) ||
-          (e.key == 'color' && validString(e.value,1,40) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'vin' && validString(e.value,1,40) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'use' && e.value in ['Particular','Comercial','Taxi','Motocicleta','Otro']) ||
-          (e.key == 'insurerId' && e.value in ['iniser','assa','america','lafise','mapfre']) ||
-          (e.key == 'policyNumber' && validString(e.value,1,100) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
-          (e.key == 'startDate' && validString(e.value,10,10) && e.value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && (!d.fields.keys().hasAny(['endDate']) || e.value <= d.fields.endDate.value)) ||
-          (e.key == 'endDate' && validString(e.value,10,10) && e.value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && e.value >= d.fields.startDate.value) ||
-          (e.key == 'premiumCents' && e.value is int && e.value >= 0 && e.value <= 1000000000) ||
-          (e.key == 'currency' && e.value in ['USD','NIO']) ||
-          (e.key == 'confirmed' && e.value in ['SI'])
-          ));
+          k in ['nationality','occupation','birthDate','email','phone','alternatePhone','department','city','address','vin'] && v == '' :
+          k == 'premiumCents' ? v is int && v >= 0 && v <= 1000000000 :
+          options.keys().hasAny([k]) ? v in options[k] :
+          k == 'year' ? v is string && v.matches('[0-9]{4}') :
+          k in ['birthDate','startDate','endDate'] ? v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') &&
+            (k != 'endDate' || v >= d.fields.startDate.value) &&
+            (k != 'startDate' || !d.fields.keys().hasAny(['endDate']) || v <= d.fields.endDate.value) :
+          lengths.keys().hasAny([k]) && validString(v,k == 'fullName' ? 2 : 1,lengths[k]) &&
+            v.matches('.*[^ \\t\\r\\n].*') &&
+            (k != 'email' || v.matches('[^@ ]+@[^@ ]+[.][^@ ]+')));
       }
       function progressiveFieldUpdate(old,next) {
         let rev = string(next.revision);
         let e = next.history[rev];
         let correction = old.fields.keys().hasAny([e.key]);
+        let order = progressiveOrder(old);
         return next.revision is int && next.count is int && next.revision == old.revision + 1 && next.revision <= 100 &&
+          next.diff(old).affectedKeys().hasOnly(['count','revision','fields','history','updatedAt']) &&
           next.history.diff(old.history).affectedKeys().hasOnly([rev]) && !old.history.keys().hasAny([rev]) &&
           e.keys().hasOnly(['key','value','skipped','uid','email','at','reason']) &&
           e.uid == request.auth.uid && e.email == request.auth.token.email && e.at == request.time &&
           next.fields[e.key] == e && next.fields.diff(old.fields).affectedKeys().hasOnly([e.key]) &&
-          progressiveOrder(old).hasAny([e.key]) && progressiveValue(e,old) &&
           (correction ? next.count == old.count && validString(e.reason,3,200) :
-            old.count < progressiveOrder(old).size() && progressiveOrder(old)[old.count] == e.key &&
+            old.count < order.size() && order[old.count] == e.key &&
             next.count == old.count + 1 && e.reason == '') &&
-          next.diff(old).affectedKeys().hasOnly(['count','revision','fields','history','updatedAt']);
+          progressiveValue(e,old);
       }
       function progressiveHelp(old,next) {
-        return (isOwner() || (progressiveSales() && old.ownerUid == request.auth.uid)) &&
+        return (isOwner() || (old.ownerUid == request.auth.uid && progressiveSales())) &&
           old.helpStatus == 'SELF' && old.assignedUid == '' && old.count < progressiveOrder(old).size() &&
           next.helpStatus == 'REQUESTED' && validString(next.helpMessage,3,500) &&
           next.requestedBy == request.auth.uid && next.requestedAt == request.time &&
