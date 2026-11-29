@@ -476,8 +476,8 @@ service cloud.firestore {
           (d.assignedUid == request.auth.uid && progressiveHelper());
       }
       function progressiveFinish(d) {
-        return (isOwner() || (d.ownerUid == request.auth.uid && progressiveSales())) &&
-          d.count == progressiveOrder(d).size() && d.fields.confirmed.value == 'SI';
+        return d.count == (d.existingClientId == '' ? 26 : 14) && d.fields.confirmed.value == 'SI' &&
+          (isOwner() || (verified() && d.ownerUid == request.auth.uid && eligibleSales(d.ownerUid,['clientes','polizas'])));
       }
       function progressiveEligibleHelper(uid) {
         let m = get(recordPath('members',uid)).data;
@@ -585,8 +585,8 @@ service cloud.firestore {
         let c=getAfter(enterpriseCustomerPath(data.clientId)).data;
         return exists(p) && !existsAfter(p) && progressiveFinish(d) &&
           c.ownerUid == d.ownerUid && c.get('archived',false) == false &&
-          (d.existingClientId == '' ? !exists(enterpriseCustomerPath(id)) && c == progressiveCustomer(d) : true) &&
-          data == progressivePolicyData(d,id,c) && validPolicyFields(data);
+          (d.existingClientId != '' || !exists(enterpriseCustomerPath(id))) &&
+          data == progressivePolicyData(d,id,c);
       }
       match /enterpriseProgressive/{id} {
         allow read: if verified() && progressiveAccess(resource.data);
@@ -599,12 +599,15 @@ service cloud.firestore {
         allow delete: if verified() && trialEnabled() && progressiveFinish(resource.data) &&
           !exists(recordPath('enterpriseIssuance',id)) &&
           existsAfter(recordPath('enterpriseIssuance',id)) &&
-          getAfter(recordPath('enterpriseIssuance',id)).data.registrationAudit == progressiveAudit(resource.data);
+          getAfter(recordPath('enterpriseIssuance',id)).data.source == 'EXTERNAL' &&
+          getAfter(recordPath('enterpriseIssuance',id)).data.agentUid == resource.data.ownerUid;
       }
 
       match /enterpriseClients/{clientId} {
         allow read: if trialEnabled() && (enterpriseWide() || enterpriseAgent(resource.data.ownerUid));
-        allow create: if canRestore('enterpriseTrashClients',clientId) || trialEnabled() && !exists(recordPath('enterpriseTrashClients',clientId)) && (validCustomer(request.resource.data) || progressiveClientCreate(clientId,request.resource.data));
+        allow create: if trialEnabled() && (exists(progressivePath(clientId)) ?
+          !exists(recordPath('enterpriseTrashClients',clientId)) && progressiveClientCreate(clientId,request.resource.data) :
+          canRestore('enterpriseTrashClients',clientId) || !exists(recordPath('enterpriseTrashClients',clientId)) && validCustomer(request.resource.data));
         allow update: if trialEnabled() && isOwner() && correctionMetadata(request.resource.data) &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName','email','phone','city','profile','archived','adminUpdatedAt','adminUpdatedBy','adminReason']) &&
           customerFields(request.resource.data) && request.resource.data.get('archived',false) is bool;
@@ -694,8 +697,10 @@ service cloud.firestore {
       }
       match /enterpriseIssuance/{requestId} {
         allow read: if trialEnabled() && (enterpriseWide() || enterpriseAgent(resource.data.agentUid));
-        allow create: if (canRestore('enterpriseTrashIssuance',requestId) && activeTrashCustomer(request.resource.data.clientId)) || trialEnabled() && !exists(recordPath('enterpriseTrashIssuance',requestId)) &&
-          (request.resource.data.get('source','') == 'EXTERNAL' ? progressivePolicyCreate(requestId,request.resource.data) : enterpriseSales() && hasView('polizas') && validDraft(request.resource.data));
+        allow create: if trialEnabled() && (exists(progressivePath(requestId)) ?
+          !exists(recordPath('enterpriseTrashIssuance',requestId)) && progressivePolicyCreate(requestId,request.resource.data) :
+          (canRestore('enterpriseTrashIssuance',requestId) && activeTrashCustomer(request.resource.data.clientId)) ||
+          !exists(recordPath('enterpriseTrashIssuance',requestId)) && request.resource.data.get('source','') != 'EXTERNAL' && enterpriseSales() && hasView('polizas') && validDraft(request.resource.data));
         // Evaluate only the relevant action. Avoid exceeding the Rules engine's
         // 1,000-expression budget by repeatedly expanding authorization helpers.
         function agentEdit(old, next, keys) {
