@@ -54,3 +54,9 @@ export async function finalizeProgressive(user:User,draft:ProgressiveRecord){
   tx.delete(target);return {clientId,policyId:d.id};
  });
 }
+
+export function subscribeProgressiveAlerts(uid:string,admin:boolean,helper:boolean,next:(n:number)=>void){
+ if(!admin&&!helper){next(0);return ()=>{};}
+ const source=admin?query(root('enterpriseProgressive'),where('helpStatus','==','REQUESTED')):query(root('enterpriseProgressive'),where('assignedUid','==',uid));
+ return onSnapshot(source,{includeMetadataChanges:true},snap=>{if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites)next(snap.size);},()=>next(0));
+}

@@ -11,6 +11,7 @@ await build({
   external: ['/fonts/*'],
   plugins: [{ name: 'offline-brand-fixture', setup(builder) {
     builder.onResolve({ filter: /^\.\/(backend|staff|firebase|pilotData|insuranceSeed)$/ }, () => ({ path: resolve('tests/brand/mock-services.ts') }));
+    builder.onResolve({ filter: /^\.\/progressiveRegistration$/ }, () => ({ path: resolve('tests/brand/mock-progressive.ts') }));
     builder.onResolve({ filter: /^\.\/enterpriseTrial$/ }, () => ({ path: resolve('tests/brand/mock-enterprise.ts') }));
   } }],
 });

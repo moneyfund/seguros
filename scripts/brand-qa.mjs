@@ -105,36 +105,27 @@ try {
       await page.getByRole('dialog',{name:'Actividad'}).getByRole('button',{name:'Cerrar',exact:true}).click();
       await page.getByRole('dialog').waitFor({state:'hidden'});
     });
-    await check(profile + ': mobile client wizard validates and preserves draft', async()=>{
+    await check(profile + ': progressive client registration preserves confirmed data and locks future fields', async()=>{
       const nav=page.getByRole('navigation',{name:'Navegación móvil'});
       await page.locator('.acos-mobile-quick').getByRole('button',{name:'Registrar cliente y póliza'}).click();
-      const form=page.locator('#acos-external-form');
-      await form.waitFor();
-      await form.getByRole('button',{name:'Continuar'}).click();
-      assert.equal(await form.locator('.acos-form-progress strong').innerText(),'Paso 1 de 5');
-      await form.getByLabel('Nombre completo').fill('Cliente de prueba temporal');
-      await form.getByRole('button',{name:'Continuar'}).click();
-      await form.getByLabel(/Correo electrónico/).fill('prueba@example.invalid');
-      await page.screenshot({path:resolve(output,profile+'-wizard.png'),animations:'disabled'});
-      await nav.getByRole('button',{name:'Inicio',exact:true}).click();
-      await nav.getByRole('button',{name:'Clientes',exact:true}).click();
-      await form.waitFor();
-      if(await form.getByLabel('Nombre completo').isVisible())assert.equal(await form.getByLabel('Nombre completo').inputValue(),'Cliente de prueba temporal');
-      else {await form.getByRole('button',{name:'Atrás'}).click();assert.equal(await form.getByLabel('Nombre completo').inputValue(),'Cliente de prueba temporal');}
-      await form.getByRole('button',{name:'Continuar'}).click();
-      assert.equal(await form.getByLabel(/Correo electrónico/).inputValue(),'prueba@example.invalid');
-      await form.getByRole('button',{name:'Llenar datos del vehículo'}).click();
-      const make=form.getByRole('combobox',{name:'Marca',exact:true}),model=form.getByRole('combobox',{name:'Modelo',exact:true});
-      await form.getByRole('button',{name:'Buscar marca',exact:true}).click();
-      assert.ok(await form.getByRole('option').count()>=70);
-      await make.fill('toy');await form.getByRole('option',{name:'Toyota',exact:true}).click();
-      await form.getByRole('button',{name:'Buscar modelo',exact:true}).click();
-      assert.equal(await form.getByRole('option',{name:'Hilux',exact:true}).count(),1);
-      assert.equal(await form.getByRole('option',{name:'Emgrand',exact:true}).count(),0);
-      await model.fill('hil');await model.press('ArrowDown');await model.press('Enter');assert.equal(await model.inputValue(),'Hilux');
-      await make.fill('Geely');await form.getByRole('option',{name:'Geely',exact:true}).click();assert.equal(await model.inputValue(),'');
-      await form.getByRole('button',{name:'Buscar modelo',exact:true}).click();await form.getByRole('option',{name:'Emgrand',exact:true}).click();assert.equal(await model.inputValue(),'Emgrand');
-      await make.fill('Marca de prueba importada');await model.fill('Modelo especial');await model.press('Escape');assert.equal(await model.inputValue(),'Modelo especial');
+      const form=page.locator('#acos-external-form');await form.waitFor();
+      await form.getByRole('button',{name:'Iniciar expediente',exact:true}).click();
+      await form.getByLabel('Nombre completo',{exact:true}).fill('Cliente de prueba temporal');
+      assert.equal(await form.getByLabel('Número de identificación',{exact:true}).count(),0);
+      await form.getByRole('button',{name:'Guardar y salir',exact:true}).click();
+      await form.getByRole('button',{name:/Cliente de prueba temporal/}).click();
+      await form.getByLabel('Tipo de identificación',{exact:true}).selectOption('CEDULA');
+      await form.getByRole('button',{name:'Guardar y continuar',exact:true}).click();
+      await form.getByLabel('Número de identificación',{exact:true}).fill('FICTICIA-123');
+      await form.getByRole('button',{name:'Guardar y continuar',exact:true}).click();
+      for(const key of ['Nacionalidad','Ocupación','Fecha de nacimiento','Correo del cliente','Teléfono principal','Teléfono alternativo','Departamento','Municipio / ciudad','Dirección']){
+        await form.getByRole('checkbox',{name:/No aplica/}).check();await form.getByRole('button',{name:'Guardar y continuar',exact:true}).click();
+      }
+      await form.getByLabel('Placa / referencia',{exact:true}).fill('MT12345');await form.getByRole('button',{name:'Guardar y continuar',exact:true}).click();
+      const make=form.getByRole('combobox',{name:'Marca',exact:true});await form.getByRole('button',{name:'Buscar marca',exact:true}).click();assert.ok(await form.getByRole('option').count()>=70);await make.fill('toy');await form.getByRole('option',{name:'Toyota',exact:true}).click();await form.getByRole('button',{name:'Guardar y continuar',exact:true}).click();
+      const model=form.getByRole('combobox',{name:'Modelo',exact:true});await form.getByRole('button',{name:'Buscar modelo',exact:true}).click();assert.equal(await form.getByRole('option',{name:'Hilux',exact:true}).count(),1);assert.equal(await form.getByRole('option',{name:'Emgrand',exact:true}).count(),0);await model.fill('hil');await model.press('ArrowDown');await model.press('Enter');assert.equal(await model.inputValue(),'Hilux');await form.getByRole('button',{name:'Guardar y salir',exact:true}).click();
+      await form.getByRole('button',{name:/Cliente de prueba temporal/}).click();await form.getByLabel('Año',{exact:true}).waitFor();
+      await page.screenshot({path:resolve(output,profile+'-progressive.png'),animations:'disabled'});
       await form.getByRole('button',{name:'Cerrar formulario'}).click();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Client page overflow');
     });

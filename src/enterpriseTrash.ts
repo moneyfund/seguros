@@ -18,6 +18,7 @@ async function hasLinks(collectionName:string,field:string,id:string){
 }
 async function ensureUnlinked(kind:TrashKind,id:string,permanent:boolean){
  if(kind==='enterpriseClients'){
+  if(await hasLinks('enterpriseProgressive','existingClientId',id))throw Error('Este cliente tiene expedientes progresivos pendientes. Complétalos antes de retirar el cliente.');
   if(await hasLinks('enterpriseIssuance','clientId',id))throw Error('Envía primero todas las pólizas y solicitudes de este cliente a la papelera.');
   if(permanent&&await hasLinks('enterpriseTrashIssuance','record.clientId',id))throw Error('Elimina definitivamente o restaura primero las pólizas de este cliente que siguen en la papelera.');
  }else if(await hasLinks('commissions','policyId',id))throw Error('Esta póliza tiene movimientos financieros asociados. Deben revisarse antes de retirarla o borrarla.');
