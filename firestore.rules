@@ -462,9 +462,160 @@ service cloud.firestore {
         allow get: if hasView('clientes') && hasRole(['direccion','ventas','operaciones','servicio']);
         // Broader existing settings rule gives owners management.
       }
+
+      // Expedientes progresivos v1: orden, atribución autenticada y promoción atómica.
+      function progressivePath(id) { return recordPath('enterpriseProgressive',id); }
+      function progressiveOrder(d) {
+        return d.existingClientId == '' ? ['fullName','documentType','documentNumber','nationality','occupation','birthDate','email','phone','alternatePhone','department','city','address','plate','make','model','year','color','vin','use','insurerId','policyNumber','startDate','endDate','premiumCents','currency','confirmed'] :
+          ['plate','make','model','year','color','vin','use','insurerId','policyNumber','startDate','endDate','premiumCents','currency','confirmed'];
+      }
+      function progressiveSales() { return enterpriseSales() && hasView('polizas'); }
+      function progressiveHelper() { return hasView('documentos') && hasRole(['direccion','operaciones','servicio','supervision']); }
+      function progressiveAccess(d) {
+        return isOwner() || (progressiveSales() && d.ownerUid == request.auth.uid) ||
+          (progressiveHelper() && d.assignedUid == request.auth.uid);
+      }
+      function progressiveFinish(d) {
+        return (isOwner() || (progressiveSales() && d.ownerUid == request.auth.uid)) &&
+          d.count == progressiveOrder(d).size() && d.fields.confirmed.value == 'SI';
+      }
+      function progressiveEligibleHelper(uid) {
+        let m = get(recordPath('members',uid)).data;
+        return m.active == true && m.get('allowedSections',[]).hasAny(['documentos']) &&
+          (m.role in ['direccion','operaciones','servicio','supervision'] || m.get('roles',[]).hasAny(['direccion','operaciones','servicio','supervision']));
+      }
+      function progressiveCreate(d) {
+        return progressiveSales() && assignedSales(d.ownerUid,['clientes','polizas']) &&
+          d.keys().hasOnly(['version','ownerUid','existingClientId','clientName','createdBy','createdByEmail','createdAt','updatedAt','count','revision','fields','history','helpStatus','helpMessage','requestedBy','requestedAt','assignedUid','assignedBy','assignedAt']) &&
+          d.version == 1 && d.createdBy == request.auth.uid && d.createdByEmail == request.auth.token.email &&
+          d.createdAt == request.time && d.updatedAt == request.time && d.count == 0 && d.revision == 0 &&
+          d.fields == {} && d.history == {} && d.helpStatus == 'SELF' && d.helpMessage == '' &&
+          d.requestedBy == '' && d.requestedAt == null && d.assignedUid == '' && d.assignedBy == '' && d.assignedAt == null &&
+          validString(d.existingClientId,0,80) &&
+          (d.existingClientId == '' ? d.clientName == '' :
+            exists(enterpriseCustomerPath(d.existingClientId)) &&
+            get(enterpriseCustomerPath(d.existingClientId)).data.ownerUid == d.ownerUid &&
+            get(enterpriseCustomerPath(d.existingClientId)).data.get('archived',false) == false &&
+            get(enterpriseCustomerPath(d.existingClientId)).data.fullName == d.clientName);
+      }
+      function progressiveValue(e,d) {
+        return e.skipped is bool && (e.skipped ?
+          e.key in ['nationality','occupation','birthDate','email','phone','alternatePhone','department','city','address','vin'] && e.value == '' :
+          (
+          (e.key == 'fullName' && validString(e.value,2,120) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'documentType' && e.value in ['CEDULA','PASAPORTE','RESIDENCIA','RUC','OTRO']) ||
+          (e.key == 'documentNumber' && validString(e.value,1,40) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'nationality' && validString(e.value,1,60) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'occupation' && validString(e.value,1,100) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'birthDate' && validString(e.value,10,10) && e.value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')) ||
+          (e.key == 'email' && validString(e.value,1,150) && e.value.matches('[^@ ]+@[^@ ]+[.][^@ ]+')) ||
+          (e.key == 'phone' && validString(e.value,1,32) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'alternatePhone' && validString(e.value,1,32) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'department' && validString(e.value,1,80) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'city' && validString(e.value,1,100) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'address' && validString(e.value,1,240) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'plate' && validString(e.value,1,24) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'make' && validString(e.value,1,60) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'model' && validString(e.value,1,80) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'year' && validString(e.value,4,4) && e.value.matches('[0-9]{4}')) ||
+          (e.key == 'color' && validString(e.value,1,40) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'vin' && validString(e.value,1,40) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'use' && e.value in ['Particular','Comercial','Taxi','Motocicleta','Otro']) ||
+          (e.key == 'insurerId' && e.value in ['iniser','assa','america','lafise','mapfre']) ||
+          (e.key == 'policyNumber' && validString(e.value,1,100) && e.value.matches('.*[^ \\t\\r\\n].*')) ||
+          (e.key == 'startDate' && validString(e.value,10,10) && e.value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && (!d.fields.keys().hasAny(['endDate']) || e.value <= d.fields.endDate.value)) ||
+          (e.key == 'endDate' && validString(e.value,10,10) && e.value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && e.value >= d.fields.startDate.value) ||
+          (e.key == 'premiumCents' && e.value is int && e.value >= 0 && e.value <= 1000000000) ||
+          (e.key == 'currency' && e.value in ['USD','NIO']) ||
+          (e.key == 'confirmed' && e.value in ['SI'])
+          ));
+      }
+      function progressiveFieldUpdate(old,next) {
+        let rev = string(next.revision);
+        let e = next.history[rev];
+        let correction = old.fields.keys().hasAny([e.key]);
+        return next.revision == old.revision + 1 && next.revision <= 100 &&
+          next.history.diff(old.history).affectedKeys().hasOnly([rev]) && !old.history.keys().hasAny([rev]) &&
+          e.keys().hasOnly(['key','value','skipped','uid','email','at','reason']) &&
+          e.uid == request.auth.uid && e.email == request.auth.token.email && e.at == request.time &&
+          next.fields[e.key] == e && next.fields.diff(old.fields).affectedKeys().hasOnly([e.key]) &&
+          progressiveOrder(old).hasAny([e.key]) && progressiveValue(e,old) &&
+          (correction ? next.count == old.count && validString(e.reason,3,200) :
+            old.count < progressiveOrder(old).size() && progressiveOrder(old)[old.count] == e.key &&
+            next.count == old.count + 1 && e.reason == '') &&
+          next.diff(old).affectedKeys().hasOnly(['count','revision','fields','history','updatedAt']);
+      }
+      function progressiveHelp(old,next) {
+        return (isOwner() || (progressiveSales() && old.ownerUid == request.auth.uid)) &&
+          old.helpStatus == 'SELF' && old.assignedUid == '' && old.count < progressiveOrder(old).size() &&
+          next.helpStatus == 'REQUESTED' && validString(next.helpMessage,3,500) &&
+          next.requestedBy == request.auth.uid && next.requestedAt == request.time &&
+          next.diff(old).affectedKeys().hasOnly(['helpStatus','helpMessage','requestedBy','requestedAt','updatedAt']);
+      }
+      function progressiveAssign(old,next) {
+        return isOwner() && next.assignedBy == request.auth.uid && next.assignedAt == request.time &&
+          (next.assignedUid == '' ? next.helpStatus == (old.helpMessage == '' ? 'SELF' : 'REQUESTED') :
+            next.assignedUid != old.ownerUid && next.helpStatus == 'ASSIGNED' && progressiveEligibleHelper(next.assignedUid)) &&
+          next.diff(old).affectedKeys().hasOnly(['helpStatus','assignedUid','assignedBy','assignedAt','updatedAt']);
+      }
+      function progressiveAudit(d) {
+        return {'version':1,'existingClientId':d.existingClientId,'ownerUid':d.ownerUid,'createdBy':d.createdBy,
+          'createdByEmail':d.createdByEmail,'createdAt':d.createdAt,'count':d.count,'fields':d.fields,'history':d.history,
+          'helpMessage':d.helpMessage,'requestedBy':d.requestedBy,'requestedAt':d.requestedAt,'assignedUid':d.assignedUid,
+          'assignedBy':d.assignedBy,'assignedAt':d.assignedAt};
+      }
+      function progressiveCustomer(d) {
+        let f=d.fields;
+        return {'fullName':f.fullName.value,'email':f.email.value,'phone':f.phone.value,'city':f.city.value,
+          'profile':{'documentType':f.documentType.value,'documentNumber':f.documentNumber.value,'birthDate':f.birthDate.value,
+            'nationality':f.nationality.value,'occupation':f.occupation.value,'department':f.department.value,
+            'address':f.address.value,'alternatePhone':f.alternatePhone.value},
+          'ownerUid':d.ownerUid,'trial':true,'createdAt':request.time};
+      }
+      function progressiveClientCreate(id,data) {
+        let p=progressivePath(id);
+        let d=get(p).data;
+        return exists(p) && !existsAfter(p) && d.existingClientId == '' && progressiveFinish(d) &&
+          data == progressiveCustomer(d) && existsAfter(recordPath('enterpriseIssuance',id));
+      }
+      function progressivePolicyData(d,id,c) {
+        let f=d.fields;
+        return {'plate':f.plate.value,'vehicle':{'make':f.make.value,'model':f.model.value,'year':f.year.value,
+          'color':f.color.value,'vin':f.vin.value,'use':f.use.value},'insurerId':f.insurerId.value,
+          'policyNumber':f.policyNumber.value,'startDate':f.startDate.value,'endDate':f.endDate.value,
+          'premiumCents':f.premiumCents.value,'currency':f.currency.value,
+          'clientId':d.existingClientId == '' ? id : d.existingClientId,'clientName':c.fullName,
+          'agentUid':d.ownerUid,'productKey':'VEHICLE_MANDATORY','status':'ISSUED',
+          'files':{'front':'','back':'','registration':''},'pdf':'','operatorUid':'','reason':'','revision':0,
+          'agentSeenRevision':0,'trial':true,'source':'EXTERNAL','registeredBy':request.auth.uid,
+          'registrationAudit':progressiveAudit(d),'createdAt':request.time,'updatedAt':request.time};
+      }
+      function progressivePolicyCreate(id,data) {
+        let p=progressivePath(id);
+        let d=get(p).data;
+        let c=getAfter(enterpriseCustomerPath(data.clientId)).data;
+        return exists(p) && !existsAfter(p) && progressiveFinish(d) &&
+          c.ownerUid == d.ownerUid && c.get('archived',false) == false &&
+          (d.existingClientId == '' ? !exists(enterpriseCustomerPath(id)) && c == progressiveCustomer(d) : true) &&
+          data == progressivePolicyData(d,id,c) && validPolicyFields(data);
+      }
+      match /enterpriseProgressive/{id} {
+        allow read: if verified() && progressiveAccess(resource.data);
+        allow create: if verified() && trialEnabled() && progressiveCreate(request.resource.data);
+        allow update: if verified() && trialEnabled() && progressiveAccess(resource.data) &&
+          request.resource.data.updatedAt == request.time &&
+          (request.resource.data.revision != resource.data.revision ?
+            progressiveFieldUpdate(resource.data,request.resource.data) :
+            progressiveHelp(resource.data,request.resource.data) || progressiveAssign(resource.data,request.resource.data));
+        allow delete: if verified() && trialEnabled() && progressiveFinish(resource.data) &&
+          !exists(recordPath('enterpriseIssuance',id)) &&
+          existsAfter(recordPath('enterpriseIssuance',id)) &&
+          getAfter(recordPath('enterpriseIssuance',id)).data.registrationAudit == progressiveAudit(resource.data);
+      }
+
       match /enterpriseClients/{clientId} {
         allow read: if trialEnabled() && (enterpriseWide() || enterpriseAgent(resource.data.ownerUid));
-        allow create: if canRestore('enterpriseTrashClients',clientId) || trialEnabled() && !exists(recordPath('enterpriseTrashClients',clientId)) && validCustomer(request.resource.data);
+        allow create: if canRestore('enterpriseTrashClients',clientId) || trialEnabled() && !exists(recordPath('enterpriseTrashClients',clientId)) && (validCustomer(request.resource.data) || progressiveClientCreate(clientId,request.resource.data));
         allow update: if trialEnabled() && isOwner() && correctionMetadata(request.resource.data) &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName','email','phone','city','profile','archived','adminUpdatedAt','adminUpdatedBy','adminReason']) &&
           customerFields(request.resource.data) && request.resource.data.get('archived',false) is bool;
@@ -555,7 +706,7 @@ service cloud.firestore {
       match /enterpriseIssuance/{requestId} {
         allow read: if trialEnabled() && (enterpriseWide() || enterpriseAgent(resource.data.agentUid));
         allow create: if (canRestore('enterpriseTrashIssuance',requestId) && activeTrashCustomer(request.resource.data.clientId)) || trialEnabled() && !exists(recordPath('enterpriseTrashIssuance',requestId)) &&
-          (request.resource.data.get('source','') == 'EXTERNAL' ? externalRecord(request.resource.data) : enterpriseSales() && hasView('polizas') && validDraft(request.resource.data));
+          (request.resource.data.get('source','') == 'EXTERNAL' ? progressivePolicyCreate(requestId,request.resource.data) : enterpriseSales() && hasView('polizas') && validDraft(request.resource.data));
         // Evaluate only the relevant action. Avoid exceeding the Rules engine's
         // 1,000-expression budget by repeatedly expanding authorization helpers.
         function agentEdit(old, next, keys) {
