@@ -106,6 +106,9 @@ type Insurer @table @unique(fields: ["company", "name"]) {
 }
 
 type Customer @table {
+  archivedAt: Timestamp
+  archivedBy: AppUser
+  archiveReason: String
   company: Company!
   fullName: String!
   email: String
@@ -145,6 +148,9 @@ type InsuranceQuote @table {
 }
 
 type InsurancePolicy @table @unique(fields: ["company", "policyNumber"]) {
+  archivedAt: Timestamp
+  archivedBy: AppUser
+  archiveReason: String
   company: Company!
   customer: Customer!
   insurer: Insurer!
@@ -190,6 +196,9 @@ type ServiceCase @table {
 }
 
 type ManagedDocument @table {
+  archivedAt: Timestamp
+  archivedBy: AppUser
+  archiveReason: String
   company: Company!
   customer: Customer
   policy: InsurancePolicy
