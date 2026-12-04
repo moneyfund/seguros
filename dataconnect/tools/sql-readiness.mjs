@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process';
 const project='seguros-d1a86';
 const endpoint='https://firebasedataconnect.googleapis.com/v1/projects/'+project+'/locations/us-central1/services/acos-enterprise:executeGraphqlRead';
 const query=`query OperationalReadiness {
-  companies(limit: 2) { slug active }
+  companies(where: {slug: {eq: "main"}}, limit: 1) { slug active }
   appUsers(limit: 1) { firebaseUid }
   companyMembers(limit: 1) { id }
   departments(limit: 1) { id }
