@@ -10,10 +10,11 @@ export function hasPermission({member, companyId, departmentId, permission, gran
 export function assertSameCompany(companyId, ...records) {
   if (!companyId || records.some(r => !r || r.companyId !== companyId)) deny('COMPANY_SCOPE_MISMATCH');
 }
-export function assertOwnOrGranted({member, record, permission, grants, departmentId}) {
+export function assertOwnOrGranted({member, record, permission, grants}) {
   assertSameCompany(member?.companyId, member, record);
   if (!member.active) deny('MEMBERSHIP_INACTIVE');
   if (record.archivedAt) deny('RECORD_ARCHIVED');
+  const departmentId=record.departmentId;
   // Ownership alone never grants a permission.
   if (record.ownerMemberId === member.id && hasPermission({member,companyId:record.companyId,departmentId,permission:permission+'.own',grants})) return;
   if (!hasPermission({member,companyId:record.companyId,departmentId,permission:permission+'.wide',grants})) deny('ACCESS_DENIED');

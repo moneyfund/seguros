@@ -18,6 +18,8 @@ test('ownership alone is insufficient; assigned department cannot be faked by ca
   assert.doesNotThrow(()=>assertOwnOrGranted({...input,grants:[ownGrant]}));
   assert.throws(()=>assertOwnOrGranted({...input,record:{...input.record,archivedAt:'now'},grants:[ownGrant]}),/RECORD_ARCHIVED/);
   assert.throws(()=>assertSameCompany('c1',{companyId:'c2'}),/COMPANY_SCOPE_MISMATCH/);
+  assert.throws(()=>assertOwnOrGranted({...input,record:{...input.record,departmentId:'finance'},departmentId:'emission',grants:[departmentGrant]}),/ACCESS_DENIED/);
+  assert.doesNotThrow(()=>assertOwnOrGranted({...input,record:{...input.record,departmentId:'emission'},grants:[departmentGrant]}));
 });
 test('exact integer finance and rounding',()=>{
   assert.equal(commissionAmount('10005',1000),1001n);
