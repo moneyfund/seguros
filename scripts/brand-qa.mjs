@@ -86,9 +86,9 @@ try {
     await check(profile + ': bottom navigation, sheets and permissions', async () => {
       const nav=page.getByRole('navigation',{name:'Navegación móvil'});
       assert.equal(await nav.locator('button').count(),5);
-      assert.match(await page.locator('.acos-mobile-hero').evaluate(el=>getComputedStyle(el).backgroundImage),/radial-gradient/);
       await nav.getByRole('button',{name:'Inicio',exact:true}).click();
       await page.getByRole('heading',{name:/Hola,/}).waitFor();
+      assert.match(await page.locator('.acos-mobile-hero').evaluate(el=>getComputedStyle(el).backgroundImage),/radial-gradient/);
       await nav.getByRole('button',{name:'Más',exact:true}).click();
       const sheet=page.getByRole('dialog',{name:'Más opciones'});
       await sheet.waitFor();
