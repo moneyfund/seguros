@@ -256,7 +256,17 @@ try {
       await page.goto(base + hash);
       await page.locator('input[type=password]').waitFor();
       assert.equal(await page.locator('.acos-public').count(), 0);
-      if (['#/demo', '#/dashboard', '#/admin'].includes(hash)) { await page.waitForFunction(()=>window.location.hash==='#/acceso'); assert.equal(new URL(page.url()).hash, '#/acceso'); }
+      if (['#/demo', '#/dashboard'].includes(hash)) {
+        await page.waitForFunction(()=>window.location.hash==='#/acceso');
+        assert.equal(await page.locator('.acos-admin-guard').count(), 0);
+      }
+      if (hash === '#/admin') {
+        await page.waitForFunction(()=>window.location.hash==='#/direccion');
+      }
+      if (hash === '#/admin' || hash.startsWith('#/direccion')) {
+        await page.locator('.acos-admin-guard').waitFor();
+        assert.match(await page.locator('.acos-admin-guard').innerText(), /Acceso exclusivo de Dirección/);
+      }
     }
     await page.goto(base + '#/inicio');
     await page.locator('.acos-public').waitFor();

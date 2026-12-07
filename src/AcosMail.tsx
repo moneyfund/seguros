@@ -2,7 +2,7 @@ import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {Archive,ArrowLeft,ArrowRight,AtSign,Building2,CheckCircle2,ChevronRight,Clock,File,FileText,Inbox,LockKeyhole,Mail,MailOpen,Paperclip,PenLine,RefreshCw,Search,Send,ShieldCheck,Trash2,TriangleAlert,Users,X} from 'lucide-react';
 import type {User} from 'firebase/auth';
 import type {LiveRecord} from './backend';
-import {mailCall,fileAsBase64,fileLimit,downloadMailFile,type MailStatus,type Mailbox,type Header,type Detail,type Listing,type Folder,type AuditEntry} from './acosMail';
+import {mailCall,fileAsBase64,fileLimit,downloadMailFile,type MailStatus,type Mailbox,type Header,type Detail,type Listing,type Folder,type AuditEntry} from './acosMail.ts';
 import './acos-mail.css';
 const departmentLabels:Record<string,string>={direccion:'Dirección general',ventas:'Comercial y ventas',operaciones:'Operaciones y emisión',servicio:'Atención al cliente',finanzas:'Finanzas',supervision:'Supervisión'};
 const folders:{id:Folder;label:string;icon:typeof Inbox}[]=[{id:'inbox',label:'Recibidos',icon:Inbox},{id:'sent',label:'Enviados',icon:Send},{id:'drafts',label:'Borradores',icon:FileText},{id:'archive',label:'Archivo',icon:Archive},{id:'spam',label:'No deseado',icon:TriangleAlert},{id:'trash',label:'Papelera',icon:Trash2}];

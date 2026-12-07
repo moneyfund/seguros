@@ -78,15 +78,14 @@ function InsuranceCard({item,audience,onOpen}:{item:CatalogSolution;audience:Cat
  const Icon=icons[item.id]||ShieldCheck;
  const visual=productVisuals[item.id];
  return <article className={'ap-product ap-product-'+item.id} style={productStyle(visual)}>
-  <div className="ap-product-media" aria-hidden="true">
-   <Icon className="ap-product-watermark" size={125} strokeWidth={.8}/>
-   <ProductPhoto visual={visual}/>
-   <div className="ap-product-media-shade"/>
-   <span className="ap-product-icon"><Icon size={25} strokeWidth={1.65}/></span>
-  </div>
   <div className="ap-product-body">
+   <span className="ap-product-icon" aria-hidden="true"><Icon size={26} strokeWidth={1.7}/></span>
    <span className="ap-product-audience">{audience==='empresas'?'SEGUROS PARA EMPRESAS':'SEGUROS PARA PERSONAS'}</span>
    <h3>{item.name}</h3><p>{item.summary}</p>
+   <div className="ap-product-media" aria-hidden="true">
+    <Icon className="ap-product-watermark" size={100} strokeWidth={.8}/>
+    <ProductPhoto visual={visual}/>
+   </div>
    <button type="button" onClick={()=>onOpen(item.id)} aria-label={'Ver detalles de '+item.name.toLowerCase()}>Conocé este seguro<span className="ap-product-arrow"><ArrowUpRight size={18}/></span></button>
   </div>
  </article>;

@@ -86,9 +86,9 @@ try {
     await check(profile + ': bottom navigation, sheets and permissions', async () => {
       const nav=page.getByRole('navigation',{name:'Navegación móvil'});
       assert.equal(await nav.locator('button').count(),5);
-      assert.match(await page.locator('.acos-mobile-hero').evaluate(el=>getComputedStyle(el).backgroundImage),/radial-gradient/);
       await nav.getByRole('button',{name:'Inicio',exact:true}).click();
       await page.getByRole('heading',{name:/Hola,/}).waitFor();
+      assert.match(await page.locator('.acos-mobile-hero').evaluate(el=>getComputedStyle(el).backgroundImage),/radial-gradient/);
       await nav.getByRole('button',{name:'Más',exact:true}).click();
       const sheet=page.getByRole('dialog',{name:'Más opciones'});
       await sheet.waitFor();
@@ -108,8 +108,22 @@ try {
     await check(profile + ': mobile client wizard validates and preserves draft', async()=>{
       const nav=page.getByRole('navigation',{name:'Navegación móvil'});
       await page.locator('.acos-mobile-quick').getByRole('button',{name:'Registrar cliente y póliza'}).click();
+      const entry=page.locator('#acos-external-entry');
+      await entry.waitFor();
+      await entry.getByRole('button',{name:/Seguro de vida/}).click();
+      await entry.getByText('Registro aún no habilitado para este ramo',{exact:true}).waitFor();
+      assert.equal(await entry.locator('form').count(),0);
+      await entry.getByRole('button',{name:'Cambiar seguro'}).click();
+      await entry.getByRole('button',{name:/^SOA/}).click();
+      assert.equal(await entry.locator('.acos-carrier-choices .ed-carrier').count(),5);
+      await entry.locator('.acos-carrier-choices .ed-carrier').filter({hasText:'INISER'}).click();
       const form=page.locator('#acos-external-form');
       await form.waitFor();
+      await page.setViewportSize({width:1440,height:1000});
+      assert.ok(await form.locator('.acos-form-progress').isVisible());
+      assert.ok(await form.locator('[data-form-stage="0"]').getByLabel('Nombre completo').isVisible());
+      assert.equal(await form.locator('[data-form-stage="1"]').getByLabel(/Correo electrónico/).isVisible(),false);
+      await page.setViewportSize({width:390,height:844});
       await form.getByRole('button',{name:'Continuar'}).click();
       assert.equal(await form.locator('.acos-form-progress strong').innerText(),'Paso 1 de 5');
       await form.getByLabel('Nombre completo').fill('Cliente de prueba temporal');
@@ -123,7 +137,7 @@ try {
       else {await form.getByRole('button',{name:'Atrás'}).click();assert.equal(await form.getByLabel('Nombre completo').inputValue(),'Cliente de prueba temporal');}
       await form.getByRole('button',{name:'Continuar'}).click();
       assert.equal(await form.getByLabel(/Correo electrónico/).inputValue(),'prueba@example.invalid');
-      await form.getByRole('button',{name:'Llenar datos del vehículo'}).click();
+      await form.getByRole('button',{name:'Continuar'}).click();
       const make=form.getByRole('combobox',{name:'Marca',exact:true}),model=form.getByRole('combobox',{name:'Modelo',exact:true});
       await form.getByRole('button',{name:'Buscar marca',exact:true}).click();
       assert.ok(await form.getByRole('option').count()>=70);
