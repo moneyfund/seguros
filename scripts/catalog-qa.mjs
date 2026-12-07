@@ -22,8 +22,8 @@ try{
  const track=page.locator('.ap-carousel-track');
  assert.equal(await track.locator('.ap-product').count(),7);
  const verifyCards=async locator=>{
-  const geometry=await locator.evaluateAll(nodes=>nodes.map(card=>{const r=card.getBoundingClientRect(),m=card.querySelector('.ap-product-media').getBoundingClientRect(),b=card.querySelector('.ap-product-body').getBoundingClientRect();return {w:r.width,h:r.height,vertical:m.bottom<=b.top+1,fullWidth:Math.abs(m.width-b.width)<2};}));
-  assert.ok(geometry.every(c=>c.vertical&&c.fullWidth),'Every photo must be on top and full width');
+  const geometry=await locator.evaluateAll(nodes=>nodes.map(card=>{const r=card.getBoundingClientRect(),m=card.querySelector('.ap-product-media').getBoundingClientRect(),b=card.querySelector('.ap-product-body').getBoundingClientRect(),t=card.querySelector('h3').getBoundingClientRect(),p=card.querySelector('.ap-product-body p').getBoundingClientRect(),cta=card.querySelector('button').getBoundingClientRect(),style=getComputedStyle(card.querySelector('.ap-product-body'));const innerWidth=b.width-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);return {w:r.width,h:r.height,vertical:t.bottom<=p.top+1&&p.bottom<=m.top+1&&m.bottom<=cta.top+1,fullWidth:Math.abs(m.width-innerWidth)<2&&Math.abs(m.width-cta.width)<2&&m.width>0&&m.height>0};}));
+  assert.ok(geometry.every(c=>c.vertical&&c.fullWidth),'Cards must show title and description before the inset full-width photo, then the CTA');
   assert.ok(geometry.every(c=>Math.abs(c.w-geometry[0].w)<2&&Math.abs(c.h-geometry[0].h)<2),'All desktop cards must have equal dimensions');
  };
  await verifyCards(track.locator('.ap-product'));
