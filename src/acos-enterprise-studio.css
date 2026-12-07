@@ -132,3 +132,5 @@
 .live-shell .acos-registry .acos-form-progress progress::-webkit-progress-bar{background:#d9e5ef;border-radius:8px}
 .live-shell .acos-registry .acos-form-progress progress::-webkit-progress-value{background:#2589ae;border-radius:8px}
 .live-shell .acos-registry .acos-form-progress progress::-moz-progress-bar{background:#2589ae;border-radius:8px}
+
+.live-shell .workspace-footer{opacity:1;color:#40566d}.live-shell .workspace-footer span{color:#40566d}
