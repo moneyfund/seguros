@@ -1,0 +1,136 @@
+/* ACOS Studio — private operational UI. Public site and access rules are untouched. */
+.live-shell{--studio-blue:#11375a;--studio-ink:#163b5e;--studio-cyan:#2589ae;--studio-line:#dbe3eb;--studio-bg:#f3f6fa;--studio-muted:#50657a;--forest:#11375a;--ink:#163b5e;--brand-navy:#11375a;--brand-navy-raised:#214b73;--brand-muted:#50657a;--brand-mist:#edf2f7;--brand-slate:#34536e;--brand-line:#dbe3eb;--brand-ivory:#edf4fb;--brand-bronze-text:#315e83;background:var(--studio-bg);color:var(--studio-ink)}
+.live-shell .sidebar{background:var(--studio-blue);border-right:0;box-shadow:none;padding:20px 12px 12px}
+.live-shell .sidebar .acos-sidebar-brand{padding:8px 8px 12px;margin:0 0 18px}
+.live-shell .acos-sidebar-brand .acos-mark{width:min(100%,175px)}
+.live-shell .sidebar-group-label{color:#b7d3e9;letter-spacing:1.4px;font-size:10px}
+.live-shell .sidebar-item,.live-shell .sidebar .ac-admin-nav-toggle{color:#dceaf6;border:1px solid transparent;background:transparent;box-shadow:none;min-height:37px;border-radius:6px;padding:8px 9px;font-size:12px}
+.live-shell .sidebar .ac-admin-nav-toggle:hover,.live-shell .sidebar .ac-admin-nav-toggle[aria-expanded=true]{background:#ffffff0c;border-color:transparent;color:white}
+.live-shell .sidebar .ac-admin-nav-toggle.ac-current{color:#d1eeff;border-color:transparent}
+.live-shell .sidebar .ac-admin-nav-children{border-color:#ffffff25;margin-left:12px;padding-left:7px}
+.live-shell .sidebar .sidebar-item.active{background:#e2effa;border-color:transparent;color:#11375a;box-shadow:inset 3px 0 #2589ae;font-weight:650}
+.live-shell .sidebar .sidebar-item:hover:not(.active){background:#ffffff14;border-color:transparent;color:white;box-shadow:none}
+.live-shell .sidebar .sidebar-item i{background:#edf5fc;color:#11375a}
+.live-shell .sidebar .live-sidebar-links button,.live-shell .sidebar .sidebar-bottom strong,.live-shell .sidebar .sidebar-bottom small{color:#dceaf6}
+.live-shell .sidebar .sidebar-bottom{border-color:#ffffff25}
+.live-shell .app-topbar{height:60px;background:#fff;box-shadow:none;border-color:var(--studio-line);padding:0 24px}
+.live-shell .live-workspace{background:var(--studio-bg);color:var(--studio-ink)}
+.live-shell .live-title-row{margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--studio-line)}
+.live-shell .live-title-row h1{font-size:28px;letter-spacing:-.65px;font-weight:650;color:var(--studio-blue);line-height:1.2}
+.live-shell .live-title-row p{font-size:12px;color:var(--studio-muted);margin-top:5px}
+.live-shell .date-line{font-size:10px;letter-spacing:.7px;margin-bottom:10px;color:var(--studio-muted)}
+.live-shell .live-body,.live-shell .enterprise-desk{gap:14px}
+.live-shell .live-workspace .data-card,.live-shell .live-work-panels .data-card{background:#fff;border:1px solid var(--studio-line);border-radius:10px;box-shadow:0 2px 8px #11375a08}
+.live-shell .data-card-head{padding:16px 18px;border-bottom:1px solid var(--studio-line)}
+.live-shell .live-workspace .data-card-head h3,.live-shell .live-workspace .ed-head h3{font-size:17px;font-weight:650;color:var(--studio-blue);letter-spacing:-.25px}
+.live-shell .data-card-head p,.live-shell .ed-head p{color:var(--studio-muted);font-size:12px;line-height:1.5;margin:4px 0 0}
+.live-shell .live-home-intro{background:#fff;border:1px solid var(--studio-line);border-left:4px solid #2589ae;color:var(--studio-blue);border-radius:10px;box-shadow:none;padding:16px 20px}
+.live-shell .live-home-intro h2{font-size:24px;color:var(--studio-blue);margin:4px 0;font-weight:650}
+.live-shell .live-home-intro p{color:var(--studio-muted);font-size:12px}
+.live-shell .live-home-intro .live-home-eyebrow,.live-shell .live-card-eyebrow,.live-shell .op-eyebrow,.live-shell .acos-flow-kicker{color:#315e83;letter-spacing:1.1px;font-size:10px;font-weight:700}
+.live-shell .live-home-intro .live-home-security{background:#eef5fb;border-color:#d9e6f1;color:#234c70}
+.live-shell .live-metric-grid{gap:12px}
+.live-shell .live-metric-button{background:white;border:1px solid var(--studio-line);border-left:4px solid #1b578b;border-radius:10px;box-shadow:0 2px 8px #11375a08;color:var(--studio-blue);padding:15px 16px;min-height:105px;transform:none}
+.live-shell .live-metric-button:nth-child(2){border-left-color:#268aaf}
+.live-shell .live-metric-button:nth-child(3){border-left-color:#238054}
+.live-shell .live-metric-button:nth-child(4){border-left-color:#b77916}
+.live-shell .live-metric-button>strong{color:var(--studio-blue);font-size:30px}
+.live-shell .live-metric-button .live-metric-label,.live-shell .live-metric-button>small{color:var(--studio-muted);font-size:11px}
+.live-shell .live-metric-button .live-metric-label>svg,.live-shell .live-work-icon{background:#eaf2f9;color:#245a85}
+.live-shell .live-metric-button:hover{border-color:#83a8c6;box-shadow:0 3px 9px #11375a14;transform:none}
+.live-shell .btn-dark,.live-auth-screen .btn-dark{background:#174d7a;border:1px solid #174d7a;color:white;box-shadow:none}
+.live-shell .btn-dark:hover,.live-auth-screen .btn-dark:hover{background:#10395d;border-color:#10395d;color:white}
+.live-shell .btn-soft{background:white;border:1px solid #cbd7e3;color:#17466d;box-shadow:none}
+.live-shell .btn-soft:hover{background:#eaf3fa;border-color:#a4bed4;color:#11375a}
+.live-shell .btn{min-height:38px;border-radius:7px;padding:9px 13px;font-size:12px;font-weight:600;line-height:1.4}
+.live-shell button:focus-visible,.live-shell select:focus-visible,.live-shell input:focus-visible,.live-shell textarea:focus-visible{outline:2px solid #2683ad;outline-offset:2px}
+.live-shell .table-wrap thead{background:#174d7a;border:0}
+.live-shell .table-wrap th{color:white;font-size:10px;font-weight:650;letter-spacing:.45px;padding:11px 14px}
+.live-shell .table-wrap td{padding:11px 14px;color:#344c60;font-size:12px;border-top:1px solid #e6ecf2}
+.live-shell .table-wrap tbody tr:nth-child(even){background:#f8fafc}
+.live-shell .table-wrap tbody tr:hover{background:#edf5fb}
+.live-shell .table-wrap td strong{color:#173c5e}
+.live-shell .ed-block,.live-shell .ed-note{padding:18px}
+.live-shell .ed-head{gap:12px;margin-bottom:12px}
+.live-shell .ed-head>div:first-child{flex:1;min-width:140px}
+.live-shell .acos-client-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.live-shell .live-workspace .ed-toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:9px 12px}
+.live-shell .ed-toolbar .acos-desk-caption{flex:0 1 auto;min-width:0}
+.live-shell .ed-tabs{gap:3px;flex-wrap:wrap}
+.live-shell .ed-tabs button{padding:8px 10px;border-radius:6px;color:#325575;font-size:12px;font-weight:600}
+.live-shell .ed-tabs button[aria-pressed=true]{background:#e5f0fa;color:#11375a;box-shadow:inset 0 -2px #2589ae}
+.live-shell .ed-tabs b{background:#d4e6f5;color:#11375a;font-size:10px}
+.live-shell .live-workspace .acos-trial-banner{border-left:3px solid #b77916;background:#fffdf8;padding:12px 15px}
+.live-shell .acos-trial-banner .ed-head{margin-bottom:0}
+.live-shell .acos-trial-banner .ed-head h3{font-size:13px;color:#755015}
+.live-shell .acos-trial-banner .ed-head p{font-size:11px;color:#62583d}
+.live-shell .ac-catalog-workspace{box-shadow:none!important}
+.live-shell .ac-catalog-workspace summary{padding:12px 15px;font-size:12px}
+.live-shell .live-search-row{margin:0;min-width:0}
+.live-shell .live-search-row label{border-radius:7px;box-shadow:none}
+.live-shell .live-search-row input{background:white;color:#173c5e}
+.live-shell .op-metrics>button,.live-shell .op-metric-static{background:#f8fafc;border:1px solid var(--studio-line);border-left:3px solid #2589ae;border-radius:7px;padding:12px}
+.live-shell .op-metrics>button:hover,.live-shell .op-metrics>button[aria-pressed=true]{background:#eaf3fa;border-color:#81a9ca}
+.live-shell .op-note{background:#eef5fa;border-left-color:#2589ae;color:#365977}
+.live-shell .acos-production-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-top:16px}
+.live-shell .acos-production-grid>section{min-width:0;border:1px solid var(--studio-line);border-radius:8px;padding:14px}
+.live-shell .acos-production-table header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.live-shell .acos-production-grid h4{margin:0 0 6px;font-size:13px;color:#174d7a;font-weight:650}
+.live-shell .acos-production-table .table-wrap table{min-width:440px}
+.live-shell .acos-report-status{display:inline-block;border-radius:20px;padding:4px 8px;background:#e8f0fa;color:#254f77;font-size:10px;font-weight:600}
+.live-shell .acos-report-status.is-issued{background:#e5f4e9;color:#23623b}
+.live-shell .acos-report-bar{display:grid;gap:5px;margin:13px 0;font-size:11px;color:#36536b}
+.live-shell .acos-report-bar>div:first-child{display:flex;justify-content:space-between;gap:8px}
+.live-shell .acos-report-track{height:8px;background:#e8eff5;border-radius:10px;overflow:hidden}
+.live-shell .acos-report-track span{display:block;height:100%;background:linear-gradient(90deg,#174d7a,#2589ae);border-radius:inherit}
+.live-shell .acos-production-breakdown small{display:block;color:var(--studio-muted);font-size:10px;margin-top:15px}
+.live-shell .acos-registry{background:#fff;border:1px solid #cdddea;border-top:3px solid #2589ae;border-radius:10px;padding:20px;scroll-margin-top:76px}
+.live-shell .acos-registry .ed-head h3{font-size:19px}
+.live-shell .acos-registration-steps{margin:15px 0 20px;gap:8px}
+.live-shell .acos-registration-steps li{padding:9px 8px;border-bottom:2px solid #dbe6ee;font-size:12px;color:#50657a}
+.live-shell .acos-registration-steps li span{background:#e9f1f8;color:#315e83}
+.live-shell .acos-registration-steps li[aria-current=step]{border-color:#2589ae;background:#eff6fb;color:#174d7a;border-radius:7px 7px 0 0}
+.live-shell .acos-registration-steps li[aria-current=step] span{background:#174d7a;color:#fff}
+.live-shell .acos-policy-select-panel{display:flex;gap:16px;align-items:flex-start;padding:23px;background:#f5f8fc;border:1px solid #dce6ef;border-radius:9px}
+.live-shell .acos-policy-select-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;background:#e2eef8;color:#174d7a;border-radius:9px}
+.live-shell .acos-policy-select-content{display:grid;gap:9px;max-width:620px;min-width:0;flex:1}
+.live-shell .acos-policy-select-content h4{font-size:17px;margin:0;color:#11375a}
+.live-shell .acos-policy-select-content p{font-size:12px;line-height:1.5;color:#50657a;margin:0 0 8px}
+.live-shell .acos-policy-select-content label{font-size:12px;font-weight:650;color:#244d6e}
+.live-shell .acos-policy-select-content select{font:inherit;font-size:14px;font-weight:500;color:#163b5e;background:#fff;border:1px solid #9db8d0;border-radius:7px;padding:12px 14px;width:100%;min-width:0;min-height:46px}
+.live-shell .acos-policy-select-content small{font-size:11px;color:#50657a}
+.live-shell .acos-flow-selection{background:#f2f7fb;border-color:#dbe6ef;padding:12px 14px;border-radius:7px;margin:10px 0}
+.live-shell .acos-flow-selection strong{color:#174d7a;font-size:15px}
+.live-shell .acos-carrier-choices{gap:10px;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+.live-shell .acos-carrier-choices .ed-carrier{min-height:92px;border-radius:8px;padding:12px;border-color:#d4e1eb}
+.live-shell .acos-carrier-choices .ed-carrier:hover,.live-shell .acos-carrier-choices .ed-carrier:focus-visible{border-color:#2589ae;outline:2px solid #2589ae}
+.live-shell .acos-registration-pending{border-left:3px solid #b77916;background:#fffdf7;border-radius:7px}
+.live-shell .live-workspace .ed-form,.live-shell .live-workspace .ed-expanded{border-radius:8px;padding:16px;gap:16px;background:#fff;border-color:var(--studio-line)}
+.live-shell .live-workspace .acos-guided-form{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.live-shell .live-workspace .ed-form label,.live-shell .modal-form label{font-size:12px;font-weight:600;color:#294d69}
+.live-shell .live-workspace .ed-form input:not([type=checkbox]):not([type=range]):not([type=file]),.live-shell .live-workspace .ed-form select,.live-shell .live-workspace .ed-form textarea,.live-shell .modal-form input,.live-shell .modal-form select,.live-shell .modal-form textarea{background:white;border:1px solid #c8d5e1;border-radius:7px;min-height:42px;padding:9px 12px;color:#173c5e;box-shadow:none}
+.live-shell .live-workspace .ed-form input:focus,.live-shell .live-workspace .ed-form textarea:focus,.live-shell .live-workspace .ed-form select:focus{outline:2px solid #2589ae;outline-offset:1px}
+.live-shell .acos-registry .acos-form-progress{background:#edf4fa;padding:12px;border-radius:7px}
+.live-shell .acos-force-steps .acos-form-progress strong{color:#174d7a}
+.live-shell .acos-registry .acos-form-progress progress{accent-color:#2589ae}
+.live-shell .acos-registry .ed-form h4.ed-span{margin:0;padding:0 0 9px;border:0;border-bottom:1px solid #e1e9f0;font-size:16px;color:#174d7a}
+.live-shell .acos-form-actions{border-top:1px solid var(--studio-line);padding-top:13px;justify-content:flex-end}
+.live-shell .acos-mobile-hero{background:#11375a;border-radius:12px;box-shadow:none}
+.live-shell .acos-mobile-hero:after{display:none}
+.live-shell .acos-mobile-hero-top{color:#d5eaf9}
+.live-shell .ac-admin-navigation-mobile .ac-admin-link.active{background:#e5f0fa;border-color:#c5dbe9;color:#11375a}
+.live-shell .ac-admin-navigation-mobile .ac-admin-nav-toggle.ac-current{border-color:#a3c3dd;color:#11375a}
+@media(min-width:761px){.live-shell .sidebar{width:232px;min-width:232px}.live-shell .live-workspace{padding:23px 26px 32px}.live-shell .acos-desktop-home .live-work-panels{gap:14px}}
+@media(min-width:761px) and (max-width:1050px){.live-shell .sidebar{width:205px;min-width:205px}.live-shell .live-workspace{padding:16px}.live-shell .acos-production-grid{grid-template-columns:1fr}.live-shell .live-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.live-shell{--mobile-surface:#f3f6fa}.live-shell .live-title-row h1{font-size:23px}.live-shell .live-workspace .ed-block{padding:13px}.live-shell .live-workspace .ed-toolbar{padding:9px}.live-shell .acos-registry{padding:12px}.live-shell .acos-registration-steps li{padding:7px 3px;font-size:10px}.live-shell .acos-policy-select-panel{padding:15px;gap:10px}.live-shell .acos-policy-select-icon{width:32px;height:32px}.live-shell .acos-policy-select-icon svg{width:18px}.live-shell .acos-policy-select-content select{font-size:16px}.live-shell .live-workspace .acos-guided-form{grid-template-columns:minmax(0,1fr)}.live-shell .live-workspace .ed-form input:not([type=checkbox]),.live-shell .live-workspace .ed-form select,.live-shell .live-workspace .ed-form textarea{font-size:16px;min-height:44px}.live-shell .btn{min-height:44px}.live-shell .acos-client-actions{width:100%}.live-shell .acos-client-actions .btn{flex:1 1 130px}.live-shell .acos-production-grid{grid-template-columns:1fr}.live-shell .acos-carrier-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.live-shell .workspace-footer,.live-shell .workspace-footer span{color:#50657a}
+
+/* Explicit header cells and native progress styling: no inherited white-on-white or UA green. */
+.live-shell .table-wrap thead tr,.live-shell .table-wrap thead th{background:#174d7a;color:#fff}
+.live-shell .acos-registry .acos-form-progress progress{appearance:none;-webkit-appearance:none;border:0;overflow:hidden;background:#d9e5ef;border-radius:8px}
+.live-shell .acos-registry .acos-form-progress progress::-webkit-progress-bar{background:#d9e5ef;border-radius:8px}
+.live-shell .acos-registry .acos-form-progress progress::-webkit-progress-value{background:#2589ae;border-radius:8px}
+.live-shell .acos-registry .acos-form-progress progress::-moz-progress-bar{background:#2589ae;border-radius:8px}
+
+.live-shell .workspace-footer{opacity:1;color:#40566d}.live-shell .workspace-footer span{color:#40566d}

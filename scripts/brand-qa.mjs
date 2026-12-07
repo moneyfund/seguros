@@ -53,7 +53,7 @@ try {
       assert.equal(await page.locator('.acos-sidebar-brand img').getAttribute('src'), '/brand/acos-horizontal-negative.svg');
       assert.equal(await page.locator('.sidebar .workspace-profile,.sidebar .workspace-title,.sidebar .live-environment,.sidebar .acos-sidebar-brand>span').count(),0);
       assert.ok(await page.locator('.sidebar-nav button').count()>0);
-      assert.equal(await page.locator('.sidebar').evaluate(el=>getComputedStyle(el).backgroundColor), 'rgb(0, 25, 41)');
+      assert.equal(await page.locator('.sidebar').evaluate(el=>getComputedStyle(el).backgroundColor), 'rgb(17, 55, 90)');
       assert.match(await page.locator('h1').evaluate(el=>getComputedStyle(el).fontFamily), /ACOS Poppins/);
       assert.equal(await page.getByRole('button',{name:'Solicitudes de personal',exact:true}).count(),0);
       if(profile==='admin'){const nav=page.locator('.sidebar-nav');assert.equal(await nav.locator('.ac-admin-nav-toggle').count(),5);assert.equal(await nav.locator('.ac-admin-nav-toggle[aria-expanded=true]').count(),0);await nav.getByRole('button',{name:'Equipo y accesos',exact:true}).click();assert.equal(await nav.getByRole('button',{name:'Solicitudes de personal',exact:true}).count(),1);await nav.getByRole('button',{name:'Finanzas y administración',exact:true}).click();assert.equal(await nav.getByRole('button',{name:'Papelera',exact:true}).count(),1);assert.equal(await nav.getByRole('button',{name:'Solicitudes de personal',exact:true}).count(),1);assert.equal(await nav.locator('.ac-admin-nav-toggle[aria-expanded=true]').count(),2);for(const name of ['Clientes y ventas','Pólizas y documentos','Comunicación y formación'])await nav.getByRole('button',{name,exact:true}).click();assert.equal(await nav.locator('.ac-admin-nav-toggle[aria-expanded=true]').count(),5);for(const name of ['Clientes y ventas','Pólizas y documentos','Comunicación y formación','Finanzas y administración','Equipo y accesos'])await nav.getByRole('button',{name,exact:true}).click();assert.equal(await nav.locator('.ac-admin-nav-toggle[aria-expanded=true]').count(),0);}
@@ -74,7 +74,7 @@ try {
       if(profile==='admin')await page.locator('.sidebar-nav').getByRole('button',{name:'Clientes y ventas',exact:true}).click();
       await page.locator('.sidebar-nav').getByRole('button',{name:/^Oportunidades/}).click();
       await page.getByRole('heading',{name:'Oportunidades',level:1,exact:true}).waitFor();
-      assert.equal(await page.locator('tbody tr:visible').count(),1);
+      assert.equal(await page.locator('tbody tr:visible').count(),1);assert.equal(await page.locator('.table-wrap th:visible').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(23, 77, 122)');
       await page.getByRole('button',{name:'Nueva oportunidad'}).click();
       await page.getByRole('dialog').waitFor();
       await page.screenshot({path:resolve(output,profile+'-form.png')});
@@ -88,7 +88,7 @@ try {
       assert.equal(await nav.locator('button').count(),5);
       await nav.getByRole('button',{name:'Inicio',exact:true}).click();
       await page.getByRole('heading',{name:/Hola,/}).waitFor();
-      assert.match(await page.locator('.acos-mobile-hero').evaluate(el=>getComputedStyle(el).backgroundImage),/radial-gradient/);
+      assert.equal(await page.locator('.acos-mobile-hero').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(17, 55, 90)');
       await nav.getByRole('button',{name:'Más',exact:true}).click();
       const sheet=page.getByRole('dialog',{name:'Más opciones'});
       await sheet.waitFor();
@@ -110,17 +110,17 @@ try {
       await page.locator('.acos-mobile-quick').getByRole('button',{name:'Registrar cliente y póliza'}).click();
       const entry=page.locator('#acos-external-entry');
       await entry.waitFor();
-      await entry.getByRole('button',{name:/Seguro de vida/}).click();
+      const selector=entry.getByRole('combobox',{name:'Tipo de seguro'});await selector.waitFor();assert.equal(await selector.locator('optgroup').count(),2);assert.equal(await selector.locator('optgroup[label="Pólizas personales"] option').count(),7);assert.equal(await selector.locator('optgroup[label="Pólizas empresariales"] option').count(),14);assert.equal(await entry.locator('.acos-product-choice').count(),0);await page.screenshot({path:resolve(output,profile+'-policy-selector.png'),animations:'disabled'});await selector.selectOption('LIFE');
       await entry.getByText('Registro aún no habilitado para este ramo',{exact:true}).waitFor();
       assert.equal(await entry.locator('form').count(),0);
       await entry.getByRole('button',{name:'Cambiar seguro'}).click();
-      await entry.getByRole('button',{name:/^SOA/}).click();
+      await entry.getByRole('combobox',{name:'Tipo de seguro'}).selectOption('VEHICLE_MANDATORY');
       assert.equal(await entry.locator('.acos-carrier-choices .ed-carrier').count(),5);
       await entry.locator('.acos-carrier-choices .ed-carrier').filter({hasText:'INISER'}).click();
       const form=page.locator('#acos-external-form');
       await form.waitFor();
       await page.setViewportSize({width:1440,height:1000});
-      assert.ok(await form.locator('.acos-form-progress').isVisible());
+      assert.ok(await form.locator('.acos-form-progress').isVisible());await page.screenshot({path:resolve(output,profile+'-desktop-wizard.png'),animations:'disabled'});
       assert.ok(await form.locator('[data-form-stage="0"]').getByLabel('Nombre completo').isVisible());
       assert.equal(await form.locator('[data-form-stage="1"]').getByLabel(/Correo electrónico/).isVisible(),false);
       await page.setViewportSize({width:390,height:844});
