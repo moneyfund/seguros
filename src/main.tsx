@@ -16,6 +16,7 @@ import './pilot.css';
 import './brand-identity.css';
 import './brand-luminous.css';
 import './mobile-workspace.css';
+import './acos-registration-refresh.css';
 
 const iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
 if (iconLink) {
