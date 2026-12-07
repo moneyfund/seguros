@@ -18,6 +18,7 @@ import '../../src/brand-identity.css';
 import '../../src/brand-luminous.css';
 import '../../src/mobile-workspace.css';
 import '../../src/acos-registration-refresh.css';
+import '../../src/acos-enterprise-studio.css';
 
 const profile=new URLSearchParams(location.search).get('profile')||'admin';
 const admin=profile==='admin';
