@@ -119,6 +119,11 @@ try {
       await entry.locator('.acos-carrier-choices .ed-carrier').filter({hasText:'INISER'}).click();
       const form=page.locator('#acos-external-form');
       await form.waitFor();
+      await page.setViewportSize({width:1440,height:1000});
+      assert.ok(await form.locator('.acos-form-progress').isVisible());
+      assert.ok(await form.locator('[data-form-stage="0"]').getByLabel('Nombre completo').isVisible());
+      assert.equal(await form.locator('[data-form-stage="1"]').getByLabel(/Correo electrónico/).isVisible(),false);
+      await page.setViewportSize({width:390,height:844});
       await form.getByRole('button',{name:'Continuar'}).click();
       assert.equal(await form.locator('.acos-form-progress strong').innerText(),'Paso 1 de 5');
       await form.getByLabel('Nombre completo').fill('Cliente de prueba temporal');
