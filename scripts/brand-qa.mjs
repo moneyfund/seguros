@@ -74,7 +74,7 @@ try {
       if(profile==='admin')await page.locator('.sidebar-nav').getByRole('button',{name:'Clientes y ventas',exact:true}).click();
       await page.locator('.sidebar-nav').getByRole('button',{name:/^Oportunidades/}).click();
       await page.getByRole('heading',{name:'Oportunidades',level:1,exact:true}).waitFor();
-      assert.equal(await page.locator('tbody tr:visible').count(),1);
+      assert.equal(await page.locator('tbody tr:visible').count(),1);assert.equal(await page.locator('.table-wrap th:visible').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(23, 77, 122)');
       await page.getByRole('button',{name:'Nueva oportunidad'}).click();
       await page.getByRole('dialog').waitFor();
       await page.screenshot({path:resolve(output,profile+'-form.png')});
@@ -110,7 +110,7 @@ try {
       await page.locator('.acos-mobile-quick').getByRole('button',{name:'Registrar cliente y póliza'}).click();
       const entry=page.locator('#acos-external-entry');
       await entry.waitFor();
-      const selector=entry.getByRole('combobox',{name:'Tipo de seguro'});await selector.waitFor();assert.equal(await selector.locator('optgroup').count(),2);assert.equal(await selector.locator('optgroup[label="Pólizas personales"] option').count(),7);assert.equal(await selector.locator('optgroup[label="Pólizas empresariales"] option').count(),14);assert.equal(await entry.locator('.acos-product-choice').count(),0);await selector.selectOption('LIFE');
+      const selector=entry.getByRole('combobox',{name:'Tipo de seguro'});await selector.waitFor();assert.equal(await selector.locator('optgroup').count(),2);assert.equal(await selector.locator('optgroup[label="Pólizas personales"] option').count(),7);assert.equal(await selector.locator('optgroup[label="Pólizas empresariales"] option').count(),14);assert.equal(await entry.locator('.acos-product-choice').count(),0);await page.screenshot({path:resolve(output,profile+'-policy-selector.png'),animations:'disabled'});await selector.selectOption('LIFE');
       await entry.getByText('Registro aún no habilitado para este ramo',{exact:true}).waitFor();
       assert.equal(await entry.locator('form').count(),0);
       await entry.getByRole('button',{name:'Cambiar seguro'}).click();
