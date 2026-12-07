@@ -1,12 +1,12 @@
 # ACOS · Firebase SQL Connect
 
-This directory is the source of truth for the future Cloud SQL PostgreSQL model. It is **not yet deployed** until the actual database exists and the Firebase CLI migration succeeds.
+This directory is the source of truth for the Cloud SQL PostgreSQL model. **V2 was deployed and verified by the operator on 2026-12-04**: Firebase CLI reported successful deployment and exact schema match. See OPERATIONS_V2.md for the original migration plan and IDENTITY_PHASE.md for the next phase. Do not provision another instance or deploy an older schema.
 
-## Proposed resources
+## Existing resources
 - Firebase project: seguros-d1a86
 - SQL Connect service: acos-enterprise
-- Region: us-central1 (confirm with owners before provisioning)
-- Cloud SQL instance: acos-enterprise-db (planned)
+- Region: us-central1
+- Cloud SQL instance: acos-enterprise-db
 - Database: acos_enterprise (planned)
 - Connector: enterprise
 
@@ -33,7 +33,7 @@ This directory is the source of truth for the future Cloud SQL PostgreSQL model.
 - The client may only call SQL Connect operations with verified per-record permissions.
 - Administrative operations are set to NO_ACCESS pending a privileged backend.
 - Outbound email credentials belong in Secret Manager, not in database rows or the frontend.
-- Provisioning and publishing the SQL service have not happened from this PR.
+- The infrastructure exists; identity initialization, effective permissions and application integration remain pending.
 
 ## Scope of first migration
 1. Identity: AppUser, Company, Department, CompanyMember, CompanyRole, MemberRole and StaffApplication.

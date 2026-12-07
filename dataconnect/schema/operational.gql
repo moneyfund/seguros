@@ -1,0 +1,172 @@
+# ACOS operational extension v2. Additive migration; no browser mutations.
+# All referenced rows must have matching company; trusted transactions validate
+# cross-table tenancy before writes. Schema alone does not enforce all invariants.
+# Existing MemberRole is for company-wide grants; scoped roles use DepartmentRoleGrant.
+type AccessPermission @table(key: "key") {
+  key: String!
+  description: String!
+}
+type RolePermission @table(key: ["role", "permission"]) {
+  role: CompanyRole!
+  permission: AccessPermission!
+}
+type MemberDepartment @table(key: ["member", "department"]) {
+  member: CompanyMember!
+  department: Department!
+  active: Boolean! @default(value: true)
+}
+type DepartmentRoleGrant @table(key: ["member", "department", "role"]) {
+  member: CompanyMember!
+  department: Department!
+  role: CompanyRole!
+  active: Boolean! @default(value: true)
+}
+# Explicit, scoped access to customer files. Customer.owner remains the primary agent.
+type CustomerAssignment @table(key: ["customer", "member"]) {
+  customer: Customer!
+  member: CompanyMember!
+  active: Boolean! @default(value: true)
+  assignedBy: AppUser!
+  assignedAt: Timestamp! @default(expr: "request.time")
+}
+type Vehicle @table {
+  company: Company!
+  customer: Customer!
+  plate: String!
+  make: String
+  model: String
+  modelYear: Int
+  color: String
+  vin: String
+  useType: String
+  createdBy: AppUser!
+  createdAt: Timestamp! @default(expr: "request.time")
+  archivedAt: Timestamp
+}
+type InsuranceProduct @table @unique(fields: ["company", "key"]) {
+  company: Company!
+  key: String!
+  label: String!
+  requiresVehicle: Boolean! @default(value: false)
+  active: Boolean! @default(value: true)
+}
+type ProductDocumentRequirement @table(key: ["product", "documentKind"]) {
+  product: InsuranceProduct!
+  documentKind: String!
+  required: Boolean! @default(value: true)
+}
+# Drafts are not policies. The policy is linked only upon successful issuance
+# or controlled import of an externally issued policy.
+type IssuanceRequest @table {
+  company: Company!
+  customer: Customer!
+  agent: CompanyMember!
+  insurer: Insurer!
+  product: InsuranceProduct!
+  vehicle: Vehicle
+  department: Department
+  operator: CompanyMember
+  policy: InsurancePolicy @unique
+  source: String! @default(value: "INTERNAL")
+  status: String! @default(value: "DRAFT")
+  revision: Int! @default(value: 0)
+  agentSeenRevision: Int! @default(value: 0)
+  reason: String
+  createdBy: AppUser!
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp! @default(expr: "request.time")
+  archivedAt: Timestamp
+  archivedBy: AppUser
+  archiveReason: String
+}
+# Snapshot product requirements at request creation; later changes must not
+# silently alter a submitted request.
+type IssuanceRequirement @table(key: ["request", "documentKind"]) {
+  request: IssuanceRequest!
+  documentKind: String!
+  required: Boolean! @default(value: true)
+}
+# One current attachment per logical slot, multiple immutable file versions.
+# ManagedDocument stores the private Storage path, never a public download URL.
+type IssuanceAttachment @table(key: ["request", "documentKind"]) {
+  request: IssuanceRequest!
+  documentKind: String!
+  currentDocument: ManagedDocument
+  currentVersion: Int! @default(value: 0)
+}
+type IssuanceAttachmentVersion @table(key: ["request", "documentKind", "version"]) {
+  request: IssuanceRequest!
+  documentKind: String!
+  version: Int!
+  document: ManagedDocument! @unique
+  uploadedBy: AppUser!
+  uploadedAt: Timestamp! @default(expr: "request.time")
+}
+type IssuanceTransition @table @unique(fields: ["request", "revision"]) {
+  request: IssuanceRequest!
+  revision: Int!
+  fromStatus: String!
+  toStatus: String!
+  actor: AppUser!
+  reason: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+type PolicyRenewal @table @unique(fields: ["previousPolicy", "renewalNumber"]) {
+  company: Company!
+  previousPolicy: InsurancePolicy!
+  replacementPolicy: InsurancePolicy @unique
+  assignedTo: CompanyMember!
+  renewalNumber: Int!
+  dueDate: Date!
+  status: String! @default(value: "PENDING")
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+# All finance is integer minor units (USD or NIO); payments are not commissions.
+type CommissionCut @table @unique(fields: ["company", "code"]) {
+  company: Company!
+  code: String!
+  periodStart: Date!
+  periodEnd: Date!
+  currency: String!
+  status: String! @default(value: "OPEN")
+  createdBy: AppUser!
+  createdAt: Timestamp! @default(expr: "request.time")
+  closedAt: Timestamp
+  closedBy: AppUser
+}
+type CommissionCutLine @table(key: ["cut", "commission"]) {
+  cut: CommissionCut!
+  commission: Commission! @unique
+}
+type CommissionPayment @table @unique(fields: ["commission", "idempotencyKey"]) {
+  commission: Commission!
+  amountCents: Int64!
+  currency: String!
+  paymentDate: Date!
+  reference: String
+  idempotencyKey: String!
+  recordedBy: AppUser!
+  recordedAt: Timestamp! @default(expr: "request.time")
+}
+# Durable audit events: no client-side update/delete. Actor UID is retained as
+# a string so disabling an account need not delete the audit history.
+type OperationalAudit @table {
+  company: Company!
+  actorUid: String!
+  entityType: String!
+  entityId: String!
+  action: String!
+  reason: String
+  correlationId: String!
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+# Import ledger: only identifiers and reconciliation metadata, not PII.
+type LegacyImport @table @unique(fields: ["company", "sourceCollection", "sourceId"]) {
+  company: Company!
+  sourceCollection: String!
+  sourceId: String!
+  targetType: String!
+  targetId: String!
+  sourceRevision: String
+  importedAt: Timestamp! @default(expr: "request.time")
+}
