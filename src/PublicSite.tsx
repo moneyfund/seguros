@@ -52,7 +52,6 @@ function Modal({ title, description, onClose, children, wide = false }: {
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="ap-dialog-inner">
         <button className="ap-icon-button ap-dialog-close" onClick={onClose} aria-label="Cerrar ventana" autoFocus><X size={22} /></button>
-        <span className="ap-eyebrow">ESTAMOS PARA ASESORARTE</span>
         <h2 id="ap-dialog-title">{title}</h2>
         <p id="ap-dialog-description">{description}</p>
         {children}
@@ -74,19 +73,18 @@ function productStyle(visual:ProductVisual):CSSProperties{
 }
 
 type CatalogSolution = typeof catalogSolutions[number];
-function InsuranceCard({item,audience,onOpen}:{item:CatalogSolution;audience:CatalogAudience;onOpen:(id:SolutionId)=>void}){
+function InsuranceCard({item,onOpen}:{item:CatalogSolution;onOpen:(id:SolutionId)=>void}){
  const Icon=icons[item.id]||ShieldCheck;
  const visual=productVisuals[item.id];
  return <article className={'ap-product ap-product-'+item.id} style={productStyle(visual)}>
   <div className="ap-product-body">
    <span className="ap-product-icon" aria-hidden="true"><Icon size={26} strokeWidth={1.7}/></span>
-   <span className="ap-product-audience">{audience==='empresas'?'SEGUROS PARA EMPRESAS':'SEGUROS PARA PERSONAS'}</span>
    <h3>{item.name}</h3><p>{item.summary}</p>
    <div className="ap-product-media" aria-hidden="true">
     <Icon className="ap-product-watermark" size={100} strokeWidth={.8}/>
     <ProductPhoto visual={visual}/>
    </div>
-   <button type="button" onClick={()=>onOpen(item.id)} aria-label={'Ver detalles de '+item.name.toLowerCase()}>Conocé este seguro<span className="ap-product-arrow"><ArrowUpRight size={18}/></span></button>
+   <button type="button" onClick={()=>onOpen(item.id)} aria-label={'Ver detalles de '+item.name.toLowerCase()}>Ver detalles<span className="ap-product-arrow"><ArrowUpRight size={18}/></span></button>
   </div>
  </article>;
 }
@@ -135,7 +133,7 @@ function InsuranceCarousel({items,audience,onOpen}:{items:CatalogSolution[];audi
   onTouchStart={()=>{interaction.current=true;}} onTouchEnd={()=>{interaction.current=false;}} onTouchCancel={()=>{interaction.current=false;}}
   onFocusCapture={()=>{focused.current=true;}} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))focused.current=false;}}>
   <div ref={track} className="ap-exact-catalog ap-carousel-track" onScroll={sync} tabIndex={0} aria-label="Tarjetas de seguros, desplazamiento horizontal">
-   {items.map(item=><InsuranceCard key={item.id} item={item} audience={audience} onOpen={onOpen}/>)}
+   {items.map(item=><InsuranceCard key={item.id} item={item} onOpen={onOpen}/>)}
   </div>
   <div className="ap-carousel-footer">
    <div className="ap-carousel-progress" aria-label="Posición del carrusel"><span className="ap-carousel-count">{String(position.index+1).padStart(2,'0')} / {String(position.max+1).padStart(2,'0')}</span><span className="ap-carousel-line" aria-hidden="true"><span style={{width:100*(position.index+1)/(position.max+1)+'%'}}/></span></div>
@@ -154,9 +152,8 @@ function FullInsuranceCatalog({onOpen}:{onOpen:(id:SolutionId)=>void}){
   <section id="catalogo" className="ap-catalog-hero" tabIndex={-1} aria-labelledby="ap-catalog-title">
    <div className="ap-container ap-catalog-hero-inner">
     <a className="ap-catalog-breadcrumb" href="#/inicio"><ArrowLeft size={15}/> Volver al inicio</a>
-    <span className="ap-eyebrow">ACOS · PORTAFOLIO DE SEGUROS</span>
-    <h1 id="ap-catalog-title">Nuestros seguros.<br/><span>Protección para cada etapa.</span></h1>
-    <p>Conocé nuestras alternativas de protección para personas y empresas. Elegí el seguro que necesitás y descubrí cómo podemos asesorarte.</p>
+    <h1 id="ap-catalog-title">Nuestros seguros</h1>
+    <p>Explorá las opciones para vos, tu familia o tu empresa. En ACOS te ayudamos a evaluar la cobertura que necesitás.</p>
     <div className="ap-catalog-jump"><button type="button" onClick={()=>document.getElementById('catalogo-personas')?.scrollIntoView({behavior:reducedMotion()?'instant':'smooth',block:'start'})}><UsersRound size={19}/> Personas <ArrowDown size={16}/></button><button type="button" onClick={()=>document.getElementById('catalogo-empresas')?.scrollIntoView({behavior:reducedMotion()?'instant':'smooth',block:'start'})}><BriefcaseBusiness size={19}/> Empresas <ArrowDown size={16}/></button></div>
    </div>
   </section>
@@ -164,8 +161,8 @@ function FullInsuranceCatalog({onOpen}:{onOpen:(id:SolutionId)=>void}){
    const items=catalogSolutions.filter(item=>item.audiences.includes(audience));
    return <section className="ap-section ap-catalog-segment" id={'catalogo-'+audience} tabIndex={-1} key={audience} aria-labelledby={'ap-catalog-'+audience+'-title'}>
     <div className="ap-container">
-     <div className="ap-section-heading"><div><span className="ap-eyebrow">{audience==='personas'?'PROTECCIÓN PERSONAL Y FAMILIAR':'PROTECCIÓN PARA TU NEGOCIO'}</span><h2 id={'ap-catalog-'+audience+'-title'}>Seguros para <span>{audience}.</span></h2></div><p>{audience==='personas'?'Cuidá lo que más importa en tu vida.':'Protegé tu actividad, tus bienes y tu equipo.'}</p></div>
-     <div className="ap-product-grid ap-exact-catalog ap-catalog-grid">{items.map(item=><InsuranceCard key={item.id} item={item} audience={audience} onOpen={onOpen}/>)}</div>
+     <div className="ap-section-heading"><h2 id={'ap-catalog-'+audience+'-title'}>Seguros para {audience}</h2><span className="ap-catalog-count">{items.length} opciones</span></div>
+     <div className="ap-product-grid ap-exact-catalog ap-catalog-grid">{items.map(item=><InsuranceCard key={item.id} item={item} onOpen={onOpen}/>)}</div>
     </div>
    </section>;
   })}
@@ -317,32 +314,20 @@ export default function PublicSite({ catalogPage=false }: { catalogPage?:boolean
         <section id="inicio" data-nav="inicio" className="ap-hero" tabIndex={-1} aria-labelledby="ap-hero-title">
           <img className="ap-hero-photo" src="/images/familia-hero.webp" alt="Una familia compartiendo un momento juntos al aire libre." width="1400" height="933" fetchPriority="high" />
           <div className="ap-hero-shade" />
-          <div className="ap-hero-atmosphere" aria-hidden="true">
-            <div className="ap-hero-light" />
-            <div className="ap-hero-orbits">
-              <i className="ap-hero-orbit ap-hero-orbit-outer"/>
-              <i className="ap-hero-orbit ap-hero-orbit-inner"/>
-              <span className="ap-hero-satellite ap-hero-satellite-shield"><ShieldCheck size={29} strokeWidth={1.45}/></span>
-              <span className="ap-hero-satellite ap-hero-satellite-home"><House size={23} strokeWidth={1.45}/></span>
-              <span className="ap-hero-satellite ap-hero-satellite-health"><HeartPulse size={23} strokeWidth={1.45}/></span>
-            </div>
-          </div>
           <div className="ap-container ap-hero-content">
-            <span className="ap-eyebrow ap-light-eyebrow"><span /> TUS PLANES MERECEN PROTECCIÓN</span>
-            <h1 id="ap-hero-title">Aseguramos<br /><span>tu futuro.</span></h1>
-            <p>Tu familia, tu salud, tu vehículo, tu hogar.<br />Seguros para cada parte de tu vida,<br className="ap-desktop-break" /> con ACOS a tu lado.</p>
+            <span className="ap-hero-kicker">Correduría de seguros y fianzas</span>
+            <h1 id="ap-hero-title">Aseguramos tu futuro.</h1>
+            <p>Te ayudamos a elegir el seguro adecuado para tu familia, tu patrimonio o tu empresa.</p>
             <div className="ap-actions">
-              <a className="ap-button ap-button-gold" href={sectionHref('soluciones')} onClick={() => sectionClick('soluciones')}>Encontrá tu seguro <ArrowRight size={19} /></a>
-              <button className="ap-hero-consult" onClick={() => consult()}>Hablemos <MessageCircle size={18} /></button>
+              <a className="ap-button ap-button-gold" href={sectionHref('soluciones')} onClick={() => sectionClick('soluciones')}>Ver seguros <ArrowRight size={19} /></a>
+              <button className="ap-hero-consult" onClick={() => consult()}>Hablar con un asesor <MessageCircle size={18} /></button>
             </div>
-            <div className="ap-hero-assurance"><ShieldCheck size={20} /><span>Asesoría personal. Decisiones con confianza.</span></div>
           </div>
-          <div className="ap-hero-caption"><span>PARA VIVIR EL PRESENTE.</span><strong>Y cuidar lo que viene.</strong></div>
         </section>
 
         <div className="ap-container ap-shortcut-wrap">
           <div className="ap-shortcuts" aria-label="Explorá las categorías de seguros">
-            <div className="ap-shortcut-intro"><span>EMPECEMOS POR VOS</span><strong>¿Qué querés<br />proteger?</strong></div>
+            <div className="ap-shortcut-intro"><strong>¿Qué querés proteger?</strong></div>
             {featuredSolutions.map(item => {
               const Icon = icons[item.id];
               return <button key={item.id} onClick={() => setDetail(item.id)} aria-label={'Conocer ' + item.name.toLowerCase()}><Icon size={29} strokeWidth={1.5} /><span>{item.shortName}</span><ArrowUpRight size={14} /></button>;
@@ -353,8 +338,8 @@ export default function PublicSite({ catalogPage=false }: { catalogPage?:boolean
         <section className="ap-section ap-products" id="soluciones" data-nav="soluciones" tabIndex={-1} aria-labelledby="ap-products-title">
           <div className="ap-container">
             <div className="ap-section-heading">
-              <div><span className="ap-eyebrow">NUESTROS SEGUROS</span><h2 id="ap-products-title">Para tu vida de hoy.<br /><span>Y tus planes de mañana.</span></h2></div>
-              <div className="ap-products-intro"><p>Encontrá el seguro que necesitás, para vos o para tu empresa.</p>
+              <div><h2 id="ap-products-title">Seguros para personas y empresas</h2></div>
+              <div className="ap-products-intro"><p>Explorá las coberturas por categoría.</p>
                 <div className="ap-filters" role="group" aria-label="Filtrar seguros">
                   {([['personas', 'Personas'], ['empresas', 'Empresas']] as const).map(([id, label]) => <button key={id} aria-pressed={audience === id} onClick={() => setAudience(id)}>{label}</button>)}
                 </div>
@@ -374,9 +359,8 @@ export default function PublicSite({ catalogPage=false }: { catalogPage?:boolean
                 <img src="/images/negocio.webp" alt="" width="1000" height="667" loading="lazy" decoding="async"/>
               </div>
               <div className="ap-commercial-business-copy">
-                <span className="ap-eyebrow">ACOS PARA EMPRESAS</span>
-                <h2 id="ap-business-title">Tu negocio tiene futuro.<br/><span>Protegelo.</span></h2>
-                <p>Desde tu primer local hasta grandes proyectos. Encontrá alternativas de seguros que respondan a los riesgos de tu actividad.</p>
+                <h2 id="ap-business-title">Seguros para tu empresa</h2>
+                <p>Te asesoramos según la actividad de tu negocio, sus bienes, su personal y los riesgos a los que está expuesto.</p>
                 <div className="ap-commercial-business-categories" aria-label="Áreas de protección">
                   <span><BriefcaseBusiness size={19} strokeWidth={1.8}/> Operación</span>
                   <span><House size={19} strokeWidth={1.8}/> Patrimonio</span>
@@ -385,7 +369,6 @@ export default function PublicSite({ catalogPage=false }: { catalogPage?:boolean
                 <a className="ap-button ap-button-gold" href="#/seguros/empresas">Explorar seguros empresariales <ArrowUpRight size={19}/></a>
                 <button type="button" className="ap-commercial-contact-link" onClick={()=>consult('empresas')}>Hablar con un asesor <ArrowRight size={17}/></button>
               </div>
-              <div className="ap-commercial-business-caption"><span>ACOS / NEGOCIOS</span><strong>Que nada detenga<br/>lo que estás construyendo.</strong></div>
             </div>
           </div>
         </section>
@@ -394,12 +377,10 @@ export default function PublicSite({ catalogPage=false }: { catalogPage?:boolean
           <div className="ap-container ap-commercial-advice-layout">
             <div className="ap-commercial-advice-visual">
               <img src="/images/asesoria.webp" alt="Personas revisando documentación en una reunión de asesoría." width="1000" height="667" loading="lazy" decoding="async"/>
-              <div className="ap-commercial-advice-mark"><HeartHandshake size={29} strokeWidth={1.7}/><span>ACOS A TU LADO</span></div>
             </div>
             <div className="ap-commercial-advice-copy">
-              <span className="ap-eyebrow">TU ALIADO EN SEGUROS</span>
-              <h2 id="ap-about-title">Elegí con confianza.<br/><span>Nosotros te guiamos.</span></h2>
-              <p>No se trata solo de contratar un seguro. En ACOS te ayudamos a entender tus alternativas y a tomar decisiones de protección con información clara.</p>
+              <h2 id="ap-about-title">Tu corredor de seguros</h2>
+              <p>En ACOS revisamos tus necesidades, te explicamos las condiciones de las pólizas y te acompañamos durante la contratación y las gestiones posteriores.</p>
               <div className="ap-commercial-steps" id="proceso" data-nav="proceso" tabIndex={-1} aria-label="Cómo trabajamos">
                 <div><span className="ap-commercial-step-icon"><MessageCircle size={20} strokeWidth={1.7}/></span><div><h3>Te escuchamos</h3><p>Entendemos qué necesitás proteger.</p></div></div>
                 <div><span className="ap-commercial-step-icon"><ShieldCheck size={20} strokeWidth={1.7}/></span><div><h3>Te orientamos</h3><p>Revisamos alternativas y condiciones.</p></div></div>
@@ -411,11 +392,11 @@ export default function PublicSite({ catalogPage=false }: { catalogPage?:boolean
         </section>
 
         <section className="ap-section ap-faq" aria-labelledby="ap-faq-title">
-          <div className="ap-container ap-faq-layout"><div><span className="ap-eyebrow">RESOLVÉ TUS DUDAS</span><h2 id="ap-faq-title">Hablemos claro<br /><span>de seguros.</span></h2><p>Lo que necesitás saber para dar el primer paso.</p><button className="ap-text-link" onClick={() => consult()}>Tengo otra consulta <MessageCircle size={18} /></button></div><div className="ap-questions">{questions.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={19} /></summary><p>{answer}</p></details>)}</div></div>
+          <div className="ap-container ap-faq-layout"><div><h2 id="ap-faq-title">Preguntas frecuentes</h2><p>Información útil antes de contratar un seguro.</p><button className="ap-text-link" onClick={() => consult()}>Tengo otra consulta <MessageCircle size={18} /></button></div><div className="ap-questions">{questions.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={19} /></summary><p>{answer}</p></details>)}</div></div>
         </section>
 
         <section className="ap-contact" id="contacto" data-nav="contacto" tabIndex={-1} aria-labelledby="ap-contact-title">
-          <div className="ap-container ap-contact-layout"><div><span className="ap-eyebrow">TU TRANQUILIDAD EMPIEZA CON UNA CONVERSACIÓN</span><h2 id="ap-contact-title">Contanos tus planes.<br /><span>Hablemos de protección.</span></h2></div><div><button className="ap-button" onClick={() => consult()}>Solicitar asesoría <ArrowUpRight size={20} /></button><p>Para vos, tu familia y tu empresa.</p>{(publicContact.email || publicContact.phone || publicContact.address) && <address>{publicContact.email && <a href={'mailto:' + publicContact.email}><Mail size={16} />{publicContact.email}</a>}{publicContact.phone && <a href={'tel:' + publicContact.phone.replace(/[^+\d]/g, '')}><Phone size={16} />{publicContact.phone}</a>}{publicContact.address && <span>{publicContact.address}</span>}</address>}</div></div>
+          <div className="ap-container ap-contact-layout"><div><h2 id="ap-contact-title">¿Necesitás asesoría?</h2><p>Conversá con nosotros sobre las opciones de seguro.</p></div><div><button className="ap-button" onClick={() => consult()}>Solicitar asesoría <ArrowUpRight size={20} /></button>{(publicContact.email || publicContact.phone || publicContact.address) && <address>{publicContact.email && <a href={'mailto:' + publicContact.email}><Mail size={16} />{publicContact.email}</a>}{publicContact.phone && <a href={'tel:' + publicContact.phone.replace(/[^+\d]/g, '')}><Phone size={16} />{publicContact.phone}</a>}{publicContact.address && <span>{publicContact.address}</span>}</address>}</div></div>
         </section>
         </>}
       </main>
@@ -423,10 +404,10 @@ export default function PublicSite({ catalogPage=false }: { catalogPage?:boolean
       <footer className="ap-footer" inert={mobile}>
         <div className="ap-container">
           <div className="ap-footer-main">
-            <div className="ap-footer-brand"><a href="#/inicio" aria-label="ACOS, volver al inicio" onClick={() => sectionClick('inicio')}><BrandLogo variant="primary" /></a><p>Correduría de seguros.<br />Aseguramos tu futuro.</p><span><MapPin size={14} /> Nicaragua</span></div>
+            <div className="ap-footer-brand"><a href="#/inicio" aria-label="ACOS, volver al inicio" onClick={() => sectionClick('inicio')}><BrandLogo variant="primary" /></a><p>Correduría de seguros y fianzas.</p><span><MapPin size={14} /> Nicaragua</span></div>
             <div><h2>Conocé ACOS</h2><a href={sectionHref('nosotros')} onClick={() => sectionClick('nosotros')}>Nosotros</a><a href={sectionHref('proceso')} onClick={() => sectionClick('proceso')}>Cómo trabajamos</a><a href={sectionHref('contacto')} onClick={() => sectionClick('contacto')}>Contacto</a><a href={/^(www\.)?acosseguros\.com$/.test(window.location.hostname) ? 'https://academy.acosseguros.com' : '#/academy'}>ACOS Academy</a><button onClick={() => setPrivacy(true)}>Aviso de privacidad</button></div>
             <div><h2>Nuestros seguros</h2><a href="#/seguros">Ver todos los seguros</a>{catalogSolutions.slice(0, 5).map(item => <button key={item.id} onClick={() => setDetail(item.id)}>{item.name}</button>)}</div>
-            <div className="ap-footer-help"><h2>Estamos para orientarte</h2><p>Elegí con información clara.<br />Empezá por una consulta.</p><button className="ap-text-link" onClick={() => consult()}>Solicitar asesoría <ArrowUpRight size={16} /></button></div>
+            <div className="ap-footer-help"><h2>Atención al cliente</h2><button className="ap-text-link" onClick={() => consult()}>Solicitar asesoría <ArrowUpRight size={16} /></button></div>
           </div>
           <div className="ap-footer-bottom"><span>© {new Date().getFullYear()} ACOS. Todos los derechos reservados.</span><span className="ap-xarcon-credit">Diseño y desarrollo <XarconCredit/></span><a href={catalogPage?"#/seguros":"#/inicio"} onClick={() => sectionClick(catalogPage?"soluciones":"inicio")}>Volver arriba <ArrowDown size={14} /></a></div>
         </div>
@@ -435,7 +416,7 @@ export default function PublicSite({ catalogPage=false }: { catalogPage?:boolean
       {detailSolution && <Modal wide title={detailSolution.name} description={detailSolution.headline} onClose={() => setDetail(null)}>
         <div className="ap-detail-layout">{detailVisual ? <div className="ap-product-detail-photo" style={productStyle(detailVisual)}><ProductPhoto key={detailSolution.id} visual={detailVisual} eager/></div> : <img src={detailSolution.image} alt="" width="1000" height="667" />}<div><p>{detailSolution.description}</p><h3>¿Qué revisamos con vos?</h3><ul>{detailSolution.topics.map(topic => <li key={topic}><Check size={17} />{topic}</li>)}</ul><button className="ap-button" onClick={() => consult(detailSolution.id)}>Solicitar asesoría <ArrowUpRight size={17} /></button></div></div><p className="ap-dialog-note">Información orientativa. Los alcances, requisitos y disponibilidad deben confirmarse con la aseguradora antes de contratar.</p>
       </Modal>}
-      {consultation && <Modal title={hasChannel ? 'Hablemos de tu seguro.' : 'Prepará tu consulta.'} description={hasChannel ? 'Elegí un canal de atención para continuar tu consulta con ACOS.' : 'Los canales de atención de esta web estarán disponibles próximamente. Por ahora, podés preparar y copiar tu consulta.'} onClose={() => setConsultation(null)}>
+      {consultation && <Modal title={hasChannel ? 'Solicitar asesoría' : 'Preparar una consulta'} description={hasChannel ? 'Elegí un canal de atención para continuar tu consulta con ACOS.' : 'Los canales de atención de esta web estarán disponibles próximamente. Por ahora, podés preparar y copiar tu consulta.'} onClose={() => setConsultation(null)}>
         <div className="ap-consultation"><label htmlFor="ap-interest">¿Qué te gustaría proteger?</label><select id="ap-interest" value={consultation} onChange={event => { setConsultation(event.target.value as SolutionId); setCopied('idle'); }}><option value="asesoria">Asesoría general</option><option value="empresas">Asesoría empresarial</option>{catalogSolutions.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select><label htmlFor="ap-message">Tu mensaje inicial</label><textarea id="ap-message" value={message} readOnly rows={5} /><div className="ap-consultation-actions">{whatsapp && <a className="ap-button" href={'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(message)} target="_blank" rel="noopener noreferrer">Continuar en WhatsApp <ArrowUpRight size={16} /></a>}{publicContact.email && <a className="ap-button" href={'mailto:' + publicContact.email + '?subject=' + encodeURIComponent('Consulta de seguros — ACOS') + '&body=' + encodeURIComponent(message)}>Escribir por correo <Mail size={16} /></a>}{publicContact.phone && <a className="ap-text-link" href={'tel:' + publicContact.phone.replace(/[^+\d]/g, '')}>Llamar a ACOS <Phone size={16} /></a>}<button className={hasChannel ? 'ap-text-link' : 'ap-button'} onClick={copyMessage}>{copied === 'done' ? 'Mensaje copiado' : 'Copiar consulta'}{copied === 'done' ? <Check size={16} /> : <Copy size={16} />}</button></div><p className="ap-copy-status" role="status">{copied === 'done' ? 'Copiado. Podés compartirlo por un canal que ya conozcás de ACOS.' : copied === 'error' ? 'No pudimos copiar automáticamente. Seleccioná el mensaje de arriba y copialo manualmente.' : ''}</p><p className="ap-dialog-note"><LockKeyhole size={14} />No se envía ni se guarda una solicitud desde esta ventana.</p></div>
       </Modal>}
       {privacy && <Modal title="Aviso de privacidad" description="Información sobre esta web pública y sus accesos." onClose={() => setPrivacy(false)}>

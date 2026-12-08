@@ -1,0 +1,157 @@
+/* ACOS public editorial refinement. Loaded after the shared identity styles;
+   no selectors affect the application, Academy or private workspaces. */
+.acos-public {
+  --ap-editorial-space: clamp(46px, 5.4vw, 82px);
+}
+.acos-public .ap-section { padding-block: var(--ap-editorial-space); }
+.acos-public .ap-section-heading { gap: 24px; margin-bottom: 28px; align-items: flex-end; }
+.acos-public main h2,
+.acos-public .ap-insurers h2,
+.acos-public .ap-commercial-business h2,
+.acos-public .ap-commercial-advice h2,
+.acos-public .ap-contact h2 {
+  font-size: clamp(27px, 2.65vw, 39px);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -.028em;
+}
+.acos-public .ap-button { font-size: 13px; min-height: 48px; gap: 14px; padding: 13px 20px; border-radius: 6px; }
+
+.acos-public .ap-nav-cta { font-size: 12px; padding-inline: 15px; }
+@media(min-width: 1181px) and (max-width: 1330px) { .acos-public .ap-nav-cta { font-size: 10px; padding-inline: 11px; gap: 10px; } }
+
+/* The campaign photograph stands on its own rather than acting as a
+   darkened backdrop for oversized text and ornamental badges. */
+.acos-public .ap-hero { display: flex; align-items: center; min-height: clamp(430px, 38vw, 560px); background: var(--brand-navy); }
+.acos-public .ap-hero-photo { width: 54%; height: 100%; inset: 0 0 0 auto; object-position: 55% 42%; }
+.acos-public .ap-hero-shade { background: linear-gradient(90deg, var(--brand-navy) 45%, rgb(0 25 41 / .28) 52%, transparent 61%); pointer-events: none; }
+.acos-public .ap-hero-content { padding-block: clamp(48px, 6vw, 90px); }
+.acos-public .ap-hero-content > * { max-width: 45%; }
+.acos-public .ap-hero-kicker {
+  display: block; color: var(--brand-champagne); font-size: 13px;
+  font-weight: 500; margin-bottom: 18px; letter-spacing: .005em;
+}
+.acos-public .ap-hero h1 { font-size: clamp(40px, 4.2vw, 64px); font-weight: 600; line-height: 1.14; letter-spacing: -.035em; max-width: 45%; text-wrap: balance; }
+.acos-public .ap-hero-content > p { color: #e2e9ed; font-size: clamp(14px, 1.18vw, 17px); line-height: 1.75; margin-top: 19px; max-width: min(45%, 460px); }
+.acos-public .ap-hero .ap-actions { margin-top: 27px; gap: 12px 22px; flex-wrap: wrap; }
+.acos-public .ap-hero-consult { font-size: 13px; min-height: 48px; gap: 8px; border-bottom-color: #ffffff55; white-space: nowrap; }
+
+/* Useful shortcuts, without overlap or a redundant promotional title. */
+.acos-public .ap-shortcut-wrap { margin-top: 24px; }
+.acos-public .ap-shortcuts { min-height: 108px; grid-template-columns: 1.35fr repeat(6, minmax(0, 1fr)); border-radius: 8px; box-shadow: none; border-color: var(--brand-line); }
+.acos-public .ap-shortcut-intro { padding: 20px 22px; background: var(--brand-mist); }
+.acos-public .ap-shortcut-intro > strong { font-size: 16px; letter-spacing: -.02em; line-height: 1.45; }
+.acos-public .ap-shortcuts > button { gap: 8px; }
+.acos-public .ap-shortcuts > button > span { font-size: 12px; line-height: 1.4; }
+.acos-public .ap-shortcuts > button > svg:first-child { color: var(--brand-navy-raised); width: 25px; height: 25px; }
+.acos-public .ap-products { padding-top: clamp(44px, 5vw, 68px); }
+.acos-public .ap-products-intro > p { font-size: 13px; line-height: 1.7; margin-bottom: 12px; }
+.acos-public .ap-filters > button { font-size: 12px; min-height: 44px; }
+
+.acos-public .ap-exact-catalog .ap-product { background: #fff; border: 1px solid var(--brand-line); border-radius: 10px; box-shadow: 0 2px 8px #00192906; }
+.acos-public .ap-exact-catalog .ap-product .ap-product-body { padding: clamp(16px, 1.65vw, 24px); }
+.acos-public .ap-exact-catalog .ap-product .ap-product-icon { width: 42px; height: 42px; border-radius: 7px; color: var(--brand-logo-gold-on-light); background: #f7f0df; margin-bottom: 13px; }
+.acos-public .ap-exact-catalog .ap-product .ap-product-icon svg { width: 23px; height: 23px; }
+.acos-public .ap-exact-catalog .ap-product h3 { color: var(--brand-navy); font-size: clamp(19px, 1.64vw, 24px); font-weight: 600; letter-spacing: -.025em; line-height: 1.32; min-height: 2.64em; }
+.acos-public .ap-exact-catalog .ap-product p { color: var(--brand-slate); font-size: 13px; line-height: 1.7; margin: 9px 0 16px; min-height: 3.4em; }
+.acos-public .ap-exact-catalog .ap-product .ap-product-media { aspect-ratio: 16/10; border-radius: 6px; margin-bottom: 16px; }
+.acos-public .ap-exact-catalog .ap-product button { border-radius: 5px; min-height: 44px; border-color: var(--brand-line); justify-content: space-between; padding: 10px 13px; color: var(--brand-navy); }
+.acos-public .ap-exact-catalog .ap-product:hover, .acos-public .ap-exact-catalog .ap-product:focus-within { border-color: var(--brand-bronze); }
+.acos-public .ap-product-note, .acos-public .ap-catalog-disclaimer { font-size: 12px; line-height: 1.65; }
+
+/* The catalog is a practical directory, not a repeat of the homepage hero. */
+.acos-public .ap-catalog-hero {
+  background: var(--brand-mist); color: var(--brand-navy);
+  border-bottom: 1px solid var(--brand-line); padding: clamp(30px, 4vw, 52px) 0 clamp(32px, 4.5vw, 56px);
+}
+.acos-public .ap-catalog-breadcrumb { color: var(--brand-logo-gold-on-light); margin-bottom: 20px; font-size: 13px; min-height: 30px; }
+.acos-public .ap-catalog-hero h1 { color: var(--brand-navy); font-weight: 600; font-size: clamp(32px, 4vw, 50px); line-height: 1.18; letter-spacing: -.032em; }
+.acos-public .ap-catalog-hero h1::after { content: ''; display: block; width: 36px; height: 3px; background: var(--brand-logo-gold); margin-top: 16px; }
+.acos-public .ap-catalog-hero p { color: var(--brand-slate); font-size: 15px; line-height: 1.75; margin: 16px 0 24px; max-width: 590px; }
+.acos-public .ap-catalog-jump button { background: #fff; color: var(--brand-navy); border-color: var(--brand-line); border-radius: 6px; min-height: 48px; }
+.acos-public .ap-catalog-jump button:hover { border-color: var(--brand-bronze); background: #f9f4e9; }
+.acos-public .ap-catalog-jump button svg:last-child { color: var(--brand-logo-gold-on-light); }
+.acos-public .ap-catalog-segment { padding-block: var(--ap-editorial-space); }
+.acos-public .ap-catalog-segment .ap-section-heading { align-items: baseline; border-bottom: 1px solid var(--brand-line); padding-bottom: 16px; }
+.acos-public .ap-catalog-count { white-space: nowrap; font-size: 13px; color: var(--brand-slate); }
+
+.acos-public .ap-insurers { padding-block: clamp(40px, 5vw, 64px); }
+.acos-public .ap-insurers-intro > p { font-size: 14px; line-height: 1.75; margin-top: 12px; }
+.acos-public .ap-insurers-foot { font-size: 12px; }
+.acos-public .ap-commercial-business { padding-block: var(--ap-editorial-space) 0; }
+.acos-public .ap-commercial-business-panel { min-height: 400px; grid-template-columns: 1fr 1fr; border-radius: 8px; }
+.acos-public .ap-commercial-business-photo { inset: 0 0 0 50%; }
+.acos-public .ap-commercial-business-panel::after { background: linear-gradient(90deg, var(--brand-navy) 49%, #00192952 55%, transparent 65%); }
+.acos-public .ap-commercial-business-copy { padding: clamp(24px, 4.2vw, 58px); }
+.acos-public .ap-commercial-business-copy > p, .acos-public .ap-commercial-advice-copy > p { font-size: 14px; line-height: 1.75; margin: 16px 0 22px; }
+.acos-public .ap-commercial-business-categories { gap: 13px 18px; margin-bottom: 23px; }
+.acos-public .ap-commercial-business-categories span { font-size: 12px; }
+.acos-public .ap-commercial-contact-link { font-size: 13px; }
+.acos-public .ap-commercial-advice-visual { border-radius: 8px; min-height: 380px; }
+.acos-public .ap-commercial-advice-visual::after { display: none; }
+.acos-public .ap-commercial-steps h3 { font-size: 14px; }
+.acos-public .ap-commercial-steps p { font-size: 13px; line-height: 1.55; }
+.acos-public .ap-commercial-step-icon { border-radius: 7px; }
+.acos-public .ap-faq { background: var(--brand-mist); }
+.acos-public .ap-faq-layout { gap: clamp(24px, 5vw, 76px); }
+.acos-public .ap-faq-layout > div > p, .acos-public .ap-questions details > p { font-size: 14px; line-height: 1.75; }
+.acos-public .ap-questions summary { font-size: 14px; min-height: 60px; padding: 18px 0; }
+.acos-public .ap-contact { padding-block: clamp(38px, 5vw, 62px); }
+.acos-public .ap-contact-layout > div:first-child > p { color: #e2e9ed; font-size: 14px; line-height: 1.7; margin-top: 12px; }
+.acos-public .ap-footer-main h2 { font-size: 14px; letter-spacing: -.01em; margin-bottom: 12px; }
+.acos-public .ap-footer-main > div > a, .acos-public .ap-footer-main > div > button, .acos-public .ap-footer-brand p, .acos-public .ap-footer-brand > span { font-size: 12px; }
+.acos-public .ap-footer-bottom { font-size: 11px; }
+.acos-public .ap-dialog h2 { font-weight: 600; letter-spacing: -.025em; font-size: clamp(24px, 3vw, 32px); padding-right: 32px; }
+.acos-public .ap-dialog-inner > p, .acos-public .ap-detail-layout p, .acos-public .ap-detail-layout li, .acos-public .ap-consultation label { font-size: 13px; }
+.acos-public .ap-consultation select, .acos-public .ap-consultation textarea { font-size: 14px; }
+
+@media(max-width: 900px) {
+  .acos-public .ap-shortcuts { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .acos-public .ap-shortcut-intro { padding: 12px 18px; }
+}
+@media(max-width: 760px) {
+  .acos-public .ap-hero { display: block; min-height: 0; }
+  .acos-public .ap-hero-photo { position: relative; inset: auto; width: 100%; height: clamp(225px, 66vw, 355px); object-position: 52% 43%; }
+  .acos-public .ap-hero-shade { display: none; }
+  .acos-public .ap-hero-content { width: calc(100% - 40px); padding-block: 27px 32px; }
+  .acos-public .ap-hero-content > *, .acos-public .ap-hero h1 { max-width: 100%; }
+  .acos-public .ap-hero-kicker { margin-bottom: 10px; font-size: 12px; }
+  .acos-public .ap-hero h1 { font-size: clamp(31px, 7.9vw, 45px); line-height: 1.16; text-wrap: initial; }
+  .acos-public .ap-hero-content > p { max-width: 480px; margin-top: 13px; font-size: 14px; }
+  .acos-public .ap-hero .ap-actions { margin-top: 21px; gap: 10px 16px; }
+  .acos-public .ap-hero-consult { font-size: 12px; }
+  .acos-public .ap-shortcut-wrap { margin-top: 20px; }
+  .acos-public .ap-section-heading { margin-bottom: 22px; }
+  .acos-public .ap-products-intro { margin-top: 12px; }
+  .acos-public .ap-commercial-business-panel { min-height: 0; }
+  .acos-public .ap-commercial-business-photo { inset: auto; height: clamp(190px, 54vw, 300px); }
+  .acos-public .ap-commercial-advice-visual { min-height: 0; }
+  .acos-public .ap-commercial-business-copy > p, .acos-public .ap-commercial-advice-copy > p { font-size: 14px; }
+  .acos-public .ap-contact-layout > div:last-child { margin-top: 22px; }
+}
+@media(max-width: 640px) {
+  .acos-public .ap-shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .acos-public .ap-shortcut-intro { padding: 13px 15px; }
+  .acos-public .ap-shortcuts > button { min-height: 78px; padding: 13px 5px; }
+  .acos-public .ap-shortcuts > button > span { font-size: 11px; }
+  .acos-public .ap-catalog-segment .ap-section-heading { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+  .acos-public .ap-catalog-hero p { font-size: 14px; margin-bottom: 20px; }
+  .acos-public .ap-catalog-jump button { justify-content: flex-start; gap: 8px; padding-inline: 12px; }
+  .acos-public .ap-catalog-jump button svg:last-child { margin-left: auto; }
+  .acos-public .ap-catalog-count { font-size: 12px; }
+  .acos-public .ap-footer-bottom { font-size: 10px; }
+}
+@media(max-width: 540px) {
+  .acos-public .ap-exact-catalog .ap-product h3, .acos-public .ap-exact-catalog .ap-product p { min-height: 0; }
+  .acos-public .ap-exact-catalog .ap-product .ap-product-body { padding: 18px; }
+  .acos-public .ap-exact-catalog .ap-product h3 { font-size: 21px; }
+}
+@media(max-width: 360px) {
+  .acos-public .ap-hero .ap-actions { align-items: flex-start; }
+  .acos-public .ap-hero .ap-button { gap: 8px; padding-inline: 13px; }
+  .acos-public .ap-hero-consult { gap: 5px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .acos-public .ap-button, .acos-public .ap-product-media img { transition: none; }
+  .acos-public .ap-button:hover, .acos-public .ap-exact-catalog .ap-product:hover { transform: none; }
+}
