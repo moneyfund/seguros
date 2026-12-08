@@ -162,10 +162,11 @@
 .live-shell .acos-catalog-launch span{display:flex;align-items:center;gap:6px;font-size:.88em;font-weight:500}
 .live-shell .acos-catalog-launch:hover{border-color:var(--brand-gold,#cba13b)}
 .live-shell .acos-mail-reading.am-inbox{grid-template-columns:minmax(0,1fr);min-height:0}
-.live-shell .acos-mail-reading .am-reader{display:block;min-width:0}
+.live-shell .acos-mail-reading .am-reader{display:flex;min-width:0}
 .live-shell .acos-mail-list.am-inbox{grid-template-columns:minmax(150px,210px) minmax(0,1fr)}
 .live-shell .acos-mail-compose-page{display:grid;min-width:0}
-.live-shell .acos-mail-compose-page .am-compose{width:100%;max-width:none;max-height:none;position:relative;overflow:visible}
+.live-shell .acos-mail-compose-page .am-compose{width:100%;max-width:none;max-height:none;position:relative;overflow:visible;box-shadow:none;border:1px solid #d4e1ec;border-radius:12px;overflow:hidden}
+.live-shell .acos-mail-compose-page .am-compose-head button{display:flex;width:auto;gap:6px;align-items:center}
 @media(max-width:760px){
  .live-shell .acos-catalog-launch{padding:12px 14px;flex-wrap:wrap}
  .live-shell .acos-mail-list.am-inbox{grid-template-columns:minmax(0,1fr)}

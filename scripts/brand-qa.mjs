@@ -119,6 +119,14 @@ try {
       await page.getByRole('button',{name:'Volver a clientes'}).click();
       await desk.getByRole('button',{name:'Abrir',exact:true}).waitFor();
     });
+    if(profile==='admin')await check(profile + ': request detail isolates the service inbox',async()=>{
+      await page.evaluate(()=>{location.hash='#/modulo/solicitudes';});
+      const open=page.getByRole('button',{name:'Ver detalle',exact:true});
+      await open.waitFor();await open.click();
+      await page.getByRole('heading',{name:'Detalle de solicitud',level:1}).waitFor();
+      assert.equal(await page.locator('.op-metrics:visible,.op-filter:visible,.live-search-row:visible').count(),0);
+      await page.getByRole('button',{name:'Volver a solicitudes'}).click();await open.waitFor();
+    });
     await page.setViewportSize({width:390,height:844});
     await check(profile + ': bottom navigation, sheets and permissions', async () => {
       const nav=page.getByRole('navigation',{name:'Navegación móvil'});
