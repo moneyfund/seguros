@@ -77,10 +77,47 @@ try {
       assert.equal(await page.locator('tbody tr:visible').count(),1);assert.equal(await page.locator('.table-wrap th:visible').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(23, 77, 122)');
       await page.getByRole('button',{name:'Nueva oportunidad'}).click();
       await page.getByRole('dialog').waitFor();
+      assert.equal(await page.locator('.live-list:visible').count(),0);
       await page.screenshot({path:resolve(output,profile+'-form.png')});
       await audit(profile+'-form');
       await page.getByRole('button',{name:'Cerrar',exact:true}).click();
       assert.equal(await page.getByRole('dialog').count(),0);
+    });
+    await check(profile + ': focused client, registration and policy detail return to origin',async()=>{
+      await page.evaluate(()=>{location.hash='#/modulo/clientes';});
+      const desk=page.locator('.enterprise-desk');
+      const search=page.getByPlaceholder('Buscar registros…');
+      await search.waitFor();await search.fill('Cliente de ensayo');
+      await desk.getByRole('button',{name:'Abrir',exact:true}).click();
+      await page.getByRole('heading',{name:'Expediente de cliente',level:1}).waitFor();
+      assert.equal(await desk.locator('table:visible').count(),0);
+      assert.equal(await page.locator('.live-search-row:visible,.acos-catalog-launch:visible,.ed-toolbar:visible').count(),0);
+      await desk.getByRole('button',{name:'Registrar nueva póliza'}).click();
+      const entry=desk.locator('#acos-external-entry');await entry.waitFor();
+      assert.equal(await desk.locator('.ed-profile-grid:visible,.ed-carriers:visible,table:visible,.ed-toolbar:visible').count(),0);
+      await entry.getByRole('button',{name:'Volver al expediente'}).click();
+      await desk.getByRole('button',{name:'Registrar nueva póliza'}).waitFor();
+      if(profile==='admin'){
+        await desk.getByRole('button',{name:'Editar cliente'}).click();
+        const edit=desk.locator('#acos-admin-edit');await edit.waitFor();
+        assert.equal(await desk.locator('.ed-profile-grid:visible,table:visible').count(),0);
+        await edit.getByRole('button',{name:'Cerrar formulario'}).click();
+      }
+      await desk.getByRole('button',{name:'Ver',exact:true}).click();
+      const detail=desk.locator('#ed-request-detail');await detail.waitFor();
+      assert.equal(await desk.getByRole('button',{name:'Registrar nueva póliza'}).count(),0);
+      await detail.getByRole('button',{name:'Volver al expediente'}).click();
+      await desk.getByRole('button',{name:'Volver a clientes'}).click();
+      await desk.getByRole('button',{name:'Abrir',exact:true}).waitFor();
+      assert.equal(await search.inputValue(),'Cliente de ensayo');
+      await search.fill('');
+      await page.getByRole('button',{name:/Catálogo de seguros ACOS/}).click();
+      assert.equal(await desk.isVisible(),false);
+      await page.locator('.ac-catalog-list button').first().click();
+      assert.equal(await page.locator('.ac-catalog-list:visible').count(),0);
+      await page.getByRole('button',{name:'Volver al catálogo'}).click();
+      await page.getByRole('button',{name:'Volver a clientes'}).click();
+      await desk.getByRole('button',{name:'Abrir',exact:true}).waitFor();
     });
     await page.setViewportSize({width:390,height:844});
     await check(profile + ': bottom navigation, sheets and permissions', async () => {
@@ -158,6 +195,7 @@ try {
       await sheet.getByRole('button',{name:/Cliente de ensayo/}).click();
       const detail=page.locator('#ed-request-detail');
       await detail.waitFor();
+      assert.equal(await page.locator('.op-metrics:visible,.ed-toolbar:visible,.live-search-row:visible').count(),0);
       await detail.getByRole('button',{name:'Enviar a emisión con botón'}).click();
       await detail.getByRole('button',{name:'Cancelar',exact:true}).click();
       assert.equal(await detail.getByRole('slider',{name:'Deslizar para Enviar a emisión'}).count(),1);

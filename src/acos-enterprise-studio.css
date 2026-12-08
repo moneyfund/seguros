@@ -153,3 +153,21 @@
 .live-shell .acos-carrier-report .ed-carrier[aria-pressed=true]{outline:2px solid #92702f;background:#fffaf0}
 .acos-share-track{width:100%;background:#e8eef2;height:5px;border-radius:4px;overflow:hidden}.acos-share-track i{display:block;height:100%;background:linear-gradient(90deg,#123853,#748e9c)}
 .live-shell .ed-head h3 small{font-size:.75em;font-variant-numeric:tabular-nums;color:#53677a}
+
+/* Consecutive operations occupy a single workspace, with explicit return navigation. */
+.live-shell .acos-focus-screen[hidden],.live-shell .live-actions[hidden],.live-shell .acos-enterprise-pane[hidden]{display:none!important}
+.live-shell .acos-focus-screen:not([hidden]){min-width:0}
+.live-shell .acos-focus-back{align-self:flex-start;flex-shrink:0;gap:8px;white-space:normal}
+.live-shell .acos-catalog-launch{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:16px 20px;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.live-shell .acos-catalog-launch span{display:flex;align-items:center;gap:6px;font-size:.88em;font-weight:500}
+.live-shell .acos-catalog-launch:hover{border-color:var(--brand-gold,#cba13b)}
+.live-shell .acos-mail-reading.am-inbox{grid-template-columns:minmax(0,1fr);min-height:0}
+.live-shell .acos-mail-reading .am-reader{display:block;min-width:0}
+.live-shell .acos-mail-list.am-inbox{grid-template-columns:minmax(150px,210px) minmax(0,1fr)}
+.live-shell .acos-mail-compose-page{display:grid;min-width:0}
+.live-shell .acos-mail-compose-page .am-compose{width:100%;max-width:none;max-height:none;position:relative;overflow:visible}
+@media(max-width:760px){
+ .live-shell .acos-catalog-launch{padding:12px 14px;flex-wrap:wrap}
+ .live-shell .acos-mail-list.am-inbox{grid-template-columns:minmax(0,1fr)}
+ .live-shell .acos-focus-back{min-height:44px}
+}
