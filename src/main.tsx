@@ -18,6 +18,7 @@ import './brand-luminous.css';
 import './mobile-workspace.css';
 import './acos-registration-refresh.css';
 import './acos-enterprise-studio.css';
+import './public-editorial.css';
 
 const iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
 if (iconLink) {

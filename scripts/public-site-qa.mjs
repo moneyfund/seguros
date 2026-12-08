@@ -106,17 +106,24 @@ try {
     assert.equal(await page.locator('.ap-shortcuts>button').count(), 6);
     assert.equal(await page.locator('a[href^="tel:"],a[href^="mailto:"],a[href*="wa.me"]').count(), 0);
   });
-  await test('Gold shortcut hover is temporary and hero motion respects accessibility',async()=>{
+  await test('Gold shortcut hover is temporary and photographic hero has no ornamental animation',async()=>{
     const shortcut=page.locator('.ap-shortcuts>button').first();
     await shortcut.hover();
     assert.equal(await shortcut.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(201, 156, 49)');
     assert.equal(await shortcut.evaluate(el=>getComputedStyle(el).color),'rgb(0, 25, 41)');
     await page.mouse.move(1,1);
     assert.equal(await shortcut.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
-    assert.equal(await page.locator('.ap-hero-atmosphere').getAttribute('aria-hidden'),'true');
-    assert.equal(await page.locator('.ap-hero-satellite-shield').evaluate(el=>getComputedStyle(el).animationName),'none');
-    const motion=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'no-preference'});
-    try{const p=await motion.newPage();await p.goto(base+'#/inicio');await p.locator('.ap-hero-atmosphere').waitFor();await p.locator('#acos-public-loader').waitFor({state:'hidden'});assert.equal(await p.locator('.ap-hero-satellite-shield').evaluate(el=>getComputedStyle(el).animationName),'ap-hero-float');assert.equal(await p.locator('.ap-hero-orbit-outer').evaluate(el=>getComputedStyle(el).animationName),'ap-hero-orbit');assert.equal(await p.locator('.ap-hero-atmosphere').evaluate(el=>getComputedStyle(el).pointerEvents),'none');}finally{await motion.close();}
+    assert.equal(await page.locator('.ap-hero-atmosphere,.ap-hero-caption,.ap-hero-assurance').count(),0);
+    assert.equal(await page.locator('.ap-hero h1 br,.ap-hero h1 span,.ap-catalog-hero h1 span').count(),0);
+    assert.equal(await page.locator('.ap-hero h1').innerText(),'Aseguramos tu futuro.');
+    await page.setViewportSize({width:390,height:844});
+    const geometry=await page.locator('.ap-hero').evaluate(el=>{
+      const photo=el.querySelector('.ap-hero-photo').getBoundingClientRect(),copy=el.querySelector('.ap-hero-content').getBoundingClientRect();
+      return {photoBottom:photo.bottom,copyTop:copy.top,height:el.getBoundingClientRect().height};
+    });
+    assert.ok(geometry.photoBottom<=geometry.copyTop+1,'Mobile hero text should not cover the photograph');
+    assert.ok(geometry.height<680,'Mobile hero should not have excess empty space');
+    await page.setViewportSize({width:1440,height:1000});
   });
   await test('Official artwork, local fonts and navy brand identity are present', async () => {
     assert.match(await page.locator('.ap-brand img').getAttribute('src'), /acos-horizontal-negative\.svg$/);
@@ -127,16 +134,16 @@ try {
     assert.ok(await page.locator('.ap-brand img').evaluate(el=>el.complete && el.naturalWidth>0));
     assert.match(await page.locator('h1').evaluate(el => getComputedStyle(el).fontFamily), /ACOS Poppins/);
     assert.equal(await page.evaluate(() => document.fonts.check('700 16px "ACOS Poppins"')), true);
-    assert.equal(await page.locator('h1').evaluate(el=>getComputedStyle(el).fontWeight),'700');
-    assert.equal(await page.locator('.ap-faq h2').evaluate(el=>getComputedStyle(el).fontWeight),'700');
+    assert.equal(await page.locator('h1').evaluate(el=>getComputedStyle(el).fontWeight),'600');
+    assert.equal(await page.locator('.ap-faq h2').evaluate(el=>getComputedStyle(el).fontWeight),'600');
     const logoGold='rgb(201, 156, 49)';
-    assert.equal(await page.locator('.ap-hero h1>span').evaluate(el=>getComputedStyle(el).color),logoGold);
+    assert.equal(await page.locator('.ap-hero h1').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
     assert.equal(await page.locator('.ap-hero .ap-button-gold').evaluate(el=>getComputedStyle(el).backgroundColor),logoGold);
     assert.equal(await page.locator('.ap-nav-cta').evaluate(el=>getComputedStyle(el).backgroundColor),logoGold);
     assert.equal(await page.locator('.ap-nav>a[aria-current]').evaluate(el=>getComputedStyle(el,':after').backgroundColor),logoGold);
     assert.equal(await page.locator('.ap-nav .ap-academy-link').evaluate(el=>getComputedStyle(el).color),logoGold);
-    assert.equal(await page.locator('.ap-faq h2>span').evaluate(el=>getComputedStyle(el).color),'rgb(128, 95, 22)');
-    assert.equal(await page.locator('.ap-commercial-business h2>span').evaluate(el=>getComputedStyle(el).color),logoGold);
+    assert.equal(await page.locator('.ap-faq h2').evaluate(el=>getComputedStyle(el).color),'rgb(0, 25, 41)');
+    assert.equal(await page.locator('.ap-commercial-business h2').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
 
   });
   await test('Insurer carousel has no pause button and preserves reduced-motion support', async()=>{

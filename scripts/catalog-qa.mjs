@@ -43,6 +43,10 @@ try{
  await page.locator('.ap-catalog-page').waitFor();
  assert.equal(new URL(page.url()).hash,'#/seguros');
  assert.equal(await page.locator('.ap-carousel-track').count(),0);
+ assert.equal(await page.locator('.ap-catalog-hero h1').innerText(),'Nuestros seguros');
+ assert.equal(await page.locator('.ap-catalog-hero').evaluate(el=>getComputedStyle(el).backgroundImage),'none');
+ assert.equal(await page.locator('.ap-catalog-hero h1').evaluate(el=>getComputedStyle(el).color),'rgb(0, 25, 41)');
+ assert.equal(await page.locator('.ap-catalog-count').first().innerText(),'7 opciones');
  assert.equal(await page.locator('#catalogo-personas .ap-product').count(),7);
  assert.equal(await page.locator('#catalogo-empresas .ap-product').count(),13);
  await verifyCards(page.locator('#catalogo-personas .ap-product'));

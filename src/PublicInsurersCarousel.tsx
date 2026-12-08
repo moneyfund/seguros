@@ -13,9 +13,8 @@ export default function PublicInsurersCarousel() {
     <section className="ap-insurers" aria-labelledby="ap-insurers-title">
       <div className="ap-container ap-insurers-top">
         <div className="ap-insurers-intro">
-          <span className="ap-eyebrow">CONFIANZA Y OPCIONES DE PROTECCIÓN</span>
-          <h2 id="ap-insurers-title">Aseguradoras con las<br /><span>que trabajamos.</span></h2>
-          <p>Te acompañamos a conocer alternativas de protección con aseguradoras presentes en Nicaragua, para que elijás con información clara.</p>
+          <h2 id="ap-insurers-title">Aseguradoras con las que trabajamos</h2>
+          <p>Trabajamos con aseguradoras presentes en Nicaragua para ayudarte a comparar alternativas.</p>
         </div>
       </div>
       <div
