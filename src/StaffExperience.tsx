@@ -1,3 +1,4 @@
+import {FocusBack,useWorkspaceFocus} from './WorkspaceFocus';
 import {SlideConfirm} from './MobileControls';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { User } from 'firebase/auth';
@@ -93,7 +94,7 @@ export function StaffApplicationForm({user,onSubmitted}:{user:User|null;onSubmit
   </div>;
 }
 
-function ApprovalEntry({item,onProcessed}:{item:StaffApplication;onProcessed:()=>Promise<void>}) {
+function ApprovalEntry({item,onProcessed,onClose}:{item:StaffApplication;onProcessed:()=>Promise<void>;onClose:()=>void}) {
   const initialDepartment:StaffDepartment=Object.prototype.hasOwnProperty.call(departments,item.requestedDepartment)?item.requestedDepartment:'ventas';
   const [department,setDepartment]=useState<StaffDepartment>(initialDepartment);
   const [selectedRoles,setSelectedRoles]=useState<EnterpriseRole[]>([initialDepartment]);
@@ -110,7 +111,7 @@ function ApprovalEntry({item,onProcessed}:{item:StaffApplication;onProcessed:()=
     try {await action();await onProcessed();}catch(ex){setError(friendly(ex));}finally{setBusy(false);}
   };
   return <article className="staff-request-card">
-    <div className="staff-person">
+    <FocusBack disabled={busy} onClick={onClose}>Volver a solicitudes</FocusBack><div className="staff-person">
       <div className="staff-avatar">{item.displayName?.slice(0,2).toUpperCase()||'AC'}</div>
       <div><strong>{item.displayName}</strong><small>{item.email}</small><small>{item.phone||'Teléfono no adjuntado'} · Solicitó: {departments[item.requestedDepartment]||'Sin área'}</small></div>
     </div>
@@ -128,7 +129,7 @@ function ApprovalEntry({item,onProcessed}:{item:StaffApplication;onProcessed:()=
   </article>;
 }
 
-export function StaffInvitations({user}:{user:User}) {
+export function StaffInvitations({user,onClose}:{user:User;onClose?:()=>void}) {
   const [email,setEmail]=useState('');
   const [department,setDepartment]=useState<StaffDepartment>('ventas');
   const [busy,setBusy]=useState(false);
@@ -146,6 +147,7 @@ export function StaffInvitations({user}:{user:User}) {
     <div className="data-card-head"><div><span className="staff-kicker">CONTROL DE INCORPORACIONES</span>
       <h3>Autorizar correo para crear perfil</h3>
       <p>Registra primero el correo del colaborador. Puede ser una cuenta de prueba verificada mientras se adquiere el dominio institucional.</p></div></div>
+    {onClose&&<FocusBack disabled={busy} onClick={onClose}>Volver a solicitudes</FocusBack>}
     <form className="staff-invite-form" onSubmit={submit}>
       <label>Correo a invitar<input type="email" required autoComplete="off" value={email}
         onChange={e=>setEmail(e.target.value)} placeholder="colaborador@correo.com"/></label>
@@ -161,6 +163,9 @@ export function StaffInvitations({user}:{user:User}) {
 
 export function StaffApprovalCenter({user}:{user:User}) {
   const [applications,setApplications]=useState<StaffApplication[]>([]);
+  const [inviting,setInviting]=useState(false),[selected,setSelected]=useState('');
+  const current=applications.find(a=>a.id===selected);
+  useWorkspaceFocus(inviting?'Crear invitación':current?'Revisar solicitud de personal':null);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState('');
   const refresh=useCallback(async()=>{
@@ -169,37 +174,39 @@ export function StaffApprovalCenter({user}:{user:User}) {
     finally{setLoading(false);}
   },[]);
   useEffect(()=>{void refresh();},[refresh]);
-  return <><StaffInvitations user={user}/><section className="data-card live-list staff-center">
-    <div className="data-card-head"><div><span className="staff-kicker">DIRECCIÓN GENERAL</span><h3>Solicitudes de incorporación</h3><p>Revisa identificación y autoriza exclusivamente los permisos necesarios.</p></div><button className="btn btn-soft" onClick={()=>void refresh()}><RefreshCw size={15}/> Actualizar</button></div>
+  return inviting?<StaffInvitations user={user} onClose={()=>setInviting(false)}/>:current?<section className="data-card live-list staff-center"><ApprovalEntry key={current.id} item={current} onClose={()=>setSelected('')} onProcessed={async()=>{setSelected('');await refresh();}}/></section>:<section className="data-card live-list staff-center">
+    <div className="data-card-head"><div><span className="staff-kicker">DIRECCIÓN GENERAL</span><h3>Solicitudes de incorporación</h3><p>Revisa identificación y autoriza exclusivamente los permisos necesarios.</p></div><div className="ed-button-row"><button className="btn btn-dark" onClick={()=>setInviting(true)}>Crear invitación</button><button className="btn btn-soft" onClick={()=>void refresh()}><RefreshCw size={15}/> Actualizar</button></div></div>
     {error&&<p className="live-error">{error}</p>}
     {loading?<p className="staff-muted">Consultando solicitudes…</p>
     :applications.length===0?<div className="live-empty"><UserRoundCheck size={28}/><strong>Sin solicitudes pendientes</strong><p>Las nuevas solicitudes se mostrarán aquí.</p></div>
-    :<div className="staff-request-grid">{applications.map(a=><ApprovalEntry key={a.id} item={a} onProcessed={refresh}/>)}</div>}
+    :<div className="staff-request-grid">{applications.map(a=><article key={a.id} className="staff-request-card"><div className="staff-person"><div className="staff-avatar">{a.displayName?.slice(0,2).toUpperCase()||'AC'}</div><div><strong>{a.displayName}</strong><small>{a.email}</small><small>{departments[a.requestedDepartment]||'Sin área'}</small></div></div><button className="btn btn-soft" onClick={()=>setSelected(a.id)}>Revisar solicitud</button></article>)}</div>}
     <p className="staff-note">Avisos por correo: pendientes de integrar un servicio de envío seguro. La aprobación activa el perfil en Firebase, pero todavía no envía correos automáticos.</p>
-  </section></>;
+  </section>;
 }
 
-function MemberEditor({member,onSaved}:{member:StaffMember;onSaved:()=>void}) {
+function MemberEditor({member,onSaved,onClose}:{member:StaffMember;onSaved:()=>void;onClose:()=>void}) {
   const initial = member.department||'ventas';
   const [department,setDepartment]=useState<StaffDepartment>(initial);
   const [memberRoles,setMemberRoles]=useState<EnterpriseRole[]>(member.roles?.length?member.roles:[member.role]);
   const [sections,setSections]=useState<Section[]>(member.allowedSections?.length?member.allowedSections:sectionsForRoles(member.roles?.length?member.roles:[member.role]));
-  const [editing,setEditing]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   return <article className="staff-member-card"><div className="staff-person"><div className="staff-avatar">{member.displayName?.slice(0,2).toUpperCase()}</div><div><strong>{member.displayName}</strong><small>{member.email}</small><small>{member.employeeCode||'Código pendiente'} · {departments[initial]}</small></div></div>
-    {editing&&<Selector department={department} setDepartment={setDepartment} roleValues={memberRoles} setRoleValues={setMemberRoles} views={sections} setViews={setSections}/>}
+    <Selector department={department} setDepartment={setDepartment} roleValues={memberRoles} setRoleValues={setMemberRoles} views={sections} setViews={setSections}/>
     {error&&<p className="live-error">{error}</p>}
-    <div className="staff-actions"><button className="btn btn-soft" disabled={busy} onClick={()=>{setEditing(!editing);setError('');}}>{editing?'Cancelar':'Editar permisos'}</button>
-    {editing&&<button disabled={busy} className="btn btn-dark" onClick={()=>void (async()=>{setBusy(true);try{await updateStaffMember(member,department,memberRoles,sections);setEditing(false);onSaved();}catch(ex){setError(friendly(ex));}finally{setBusy(false);}})()}>Guardar permisos</button>}</div>
+    <div className="staff-actions"><FocusBack disabled={busy} onClick={onClose}>Volver al equipo</FocusBack>
+    <button disabled={busy} className="btn btn-dark" onClick={()=>void (async()=>{setBusy(true);try{await updateStaffMember(member,department,memberRoles,sections);onSaved();}catch(ex){setError(friendly(ex));}finally{setBusy(false);}})()}>Guardar permisos</button></div>
   </article>;
 }
 
 export function StaffMembersCenter({members}:{members:StaffMember[]}) {
-  const [revision,setRevision]=useState(0);
+  const [selected,setSelected]=useState('');
+  const current=members.find(m=>m.id===selected);
+  useWorkspaceFocus(current?'Editar permisos':null);
+  if(current)return <section className="data-card live-list staff-center"><MemberEditor key={current.id} member={current} onSaved={()=>setSelected('')} onClose={()=>setSelected('')}/></section>;
   return <section className="data-card live-list staff-center">
     <div className="data-card-head"><div><span className="staff-kicker">ADMINISTRACIÓN DE PERSONAL</span><h3>Perfiles activos y permisos</h3><p>Actualiza roles y vistas de miembros autorizados.</p></div></div>
     {members.length===0?<p className="staff-muted">Todavía no hay miembros registrados.</p>
-    :<div className="staff-request-grid">{members.map(m=><MemberEditor key={m.id+'-'+revision} member={m} onSaved={()=>setRevision(x=>x+1)}/>)}</div>}
+    :<div className="staff-request-grid">{members.map(m=><article className="staff-member-card" key={m.id}><div className="staff-person"><div className="staff-avatar">{m.displayName?.slice(0,2).toUpperCase()}</div><div><strong>{m.displayName}</strong><small>{m.email}</small><small>{m.employeeCode||'Código pendiente'} · {departments[m.department||'ventas']}</small></div></div><button className="btn btn-soft" onClick={()=>setSelected(m.id)}>Editar permisos</button></article>)}</div>}
   </section>;
 }

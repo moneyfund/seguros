@@ -32,6 +32,7 @@ import InsuranceCatalogBrowser, { ProductOptions } from './InsuranceCatalogBrows
 import { nicaraguanInsurers } from './insurers';
 
 import EnterpriseDesk from './EnterpriseDesk';
+import {FocusBack,WorkspaceFocusContext} from './WorkspaceFocus';
 import EnterpriseDocumentCenter from './EnterpriseDocumentCenter';
 import CommissionCutDesk from './CommissionCutDesk';
 import TrialFinance from './TrialFinance';
@@ -180,6 +181,9 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
  const [section,setSection]=useState<Section|'roles-preview'|'registro-preview'|'sin-acceso'|'mail'|'mail-supervision'|'academy-admin'|'papelera'>('resumen');
  const [mobile,setMobile]=useState(false);
  const [sheet,setSheet]=useState<'more'|'activity'|null>(null);
+ const [focusedTitle,setFocusedTitle]=useState<string|null>(null);
+ const [catalogOpen,setCatalogOpen]=useState(false);
+ const [navigationKey,setNavigationKey]=useState(0);
  const [focusRequest,setFocusRequest]=useState<{id:string}|null>(null);
  const shellRef=useRef<HTMLDivElement>(null);
  useMobileTableLabels(shellRef);
@@ -240,6 +244,10 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
  const filtered=(items:LiveRecord[])=>items.filter(matches);
  const name=roles.find(r=>r.id===role)?.label||role;
  const displaySection=section==='papelera'?'Papelera':section==='academy-admin'?'ACOS Academy':section==='mail'?'ACOS Mail':section==='mail-supervision'?'Supervisión de correo':section==='polizas'&&enterpriseMode==='renewals'?'Vigencias y renovaciones':section==='clientes'&&enterpriseMode==='issuance'?'Historial de pólizas':section==='roles-preview'?'Vista de colaboradores':section==='registro-preview'?'Registro de empleados':section==='sin-acceso'?'Acceso restringido':section==='equipo'&&route==='direccion/solicitudes'?'Solicitudes de incorporación':sections[section].label;
+ const modalTitle=modal==='lead'?'Nueva oportunidad':modal==='ticket'?'Nueva solicitud':modal==='policy'?'Expediente preliminar':'Adjuntar documento';
+ const displayTitle=catalogOpen?'Catálogo de seguros':modal?modalTitle:focusedTitle||displaySection;
+ const focused=!!focusedTitle||catalogOpen||!!modal;
+ useEffect(()=>{window.scrollTo(0,0);shellRef.current?.querySelector('.app-main')?.scrollTo(0,0);},[displayTitle,route]);
  const hasStaffRole=(allowed:EnterpriseRole[])=>admin||grantedRoles.some(r=>allowed.includes(r));
  const canSales=activeTabs.includes('prospectos')&&hasStaffRole(['direccion','ventas','supervision']);
  const canOperate=activeTabs.includes('polizas')&&hasStaffRole(['direccion','operaciones']);
@@ -248,14 +256,14 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
  const canManage=admin;
  const go=(tab:Section)=>{
    if(!admin&&!activeTabs.includes(tab))return;
-   setSection(tab);setMobile(false);setSheet(null);setSearch('');setError('');
-   if(window.matchMedia('(max-width:760px)').matches)window.scrollTo(0,0);
+   setSection(tab);setMobile(false);setSheet(null);setSearch('');setError('');setCatalogOpen(false);setNavigationKey(n=>n+1);setModal(null);
+   window.scrollTo(0,0);
    window.location.hash='#/modulo/'+tab;
  };
  const special=(destination:string)=>{
-   setMobile(false);setSheet(null);setError('');setNotice('');setSearch('');
+   setMobile(false);setSheet(null);setError('');setNotice('');setSearch('');setCatalogOpen(false);setNavigationKey(n=>n+1);setModal(null);
    window.location.hash='#/'+destination;
-   if(window.matchMedia('(max-width:760px)').matches)window.scrollTo(0,0);
+   window.scrollTo(0,0);
  };
  useEffect(()=>{
    if(route==='modulo/correo'){setSection(canMail?'mail':'sin-acceso');return;}
@@ -334,7 +342,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
  else if(activeTabs.includes('solicitudes'))metrics.push({label:'Pendientes',value:rows.tickets?tickets.filter(t=>t.status!=='Resuelto').length:'—',onClick:()=>go('solicitudes')});
  if(!metrics.length&&activeTabs.includes('prospectos'))metrics.push({label:'Oportunidades',value:rows.leads?leads.length:'—',onClick:()=>go('prospectos')});
  const firstName=(user.displayName||user.email?.split('@')[0]||'bienvenido').trim().split(/\s+/)[0];
- return <div className="app-shell live-shell" ref={shellRef}>
+ return <WorkspaceFocusContext.Provider value={setFocusedTitle}><div className="app-shell live-shell" ref={shellRef}>
   {mobile&&<button className="sidebar-scrim" onClick={()=>setMobile(false)} aria-label="Cerrar menú"/>}
   <aside className={'sidebar '+(mobile?'sidebar-open':'')}>
    <div className="sidebar-top"><div className="acos-sidebar-brand"><BrandLogo variant="negative" /></div><button className="mobile-close" onClick={()=>setMobile(false)} aria-label="Cerrar menú"><X size={19}/></button></div>
@@ -345,14 +353,15 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
    <div className="sidebar-bottom"><strong className="live-brand-sign">X</strong><div><strong>ACOS · POWERED BY <XarconCredit/></strong><small>Gestión profesional de seguros</small></div></div>
   </aside>
   <div className="app-main">
-   <MobileHeader title={displaySection} home={section==='resumen'} initials={(user.displayName||user.email||'AC').slice(0,2).toUpperCase()} attention={attention} onActivity={()=>setSheet('activity')} onMore={()=>setSheet('more')}/>
-   <header className="app-topbar"><div className="breadcrumbs"><button className="mobile-menu" onClick={()=>setMobile(true)} aria-label="Abrir menú"><Menu size={23}/></button><span>Empresa</span><ChevronRight size={14}/><strong>{displaySection}</strong></div><div className="topbar-right"><span className="demo-top-note"><span/> {isIndependentSession(window.location.search)?'SESIÓN INDEPENDIENTE':'SESIÓN VERIFICADA'}</span><button className="live-top-docs" title="Ir al centro documental" onClick={()=>go('documentos')}><FileText size={16}/><span>Documentos</span></button><button className="live-top-signout" title="Cerrar sesión" onClick={()=>void signOut(auth)}><LogOut size={15}/></button><span className="topbar-avatar">{(user.displayName||user.email||'US').slice(0,2).toUpperCase()}</span></div></header>
+   <MobileHeader title={displayTitle} home={section==='resumen'} initials={(user.displayName||user.email||'AC').slice(0,2).toUpperCase()} attention={attention} onActivity={()=>setSheet('activity')} onMore={()=>setSheet('more')}/>
+   <header className="app-topbar"><div className="breadcrumbs"><button className="mobile-menu" onClick={()=>setMobile(true)} aria-label="Abrir menú"><Menu size={23}/></button><span>Empresa</span><ChevronRight size={14}/><strong>{displayTitle}</strong></div><div className="topbar-right"><span className="demo-top-note"><span/> {isIndependentSession(window.location.search)?'SESIÓN INDEPENDIENTE':'SESIÓN VERIFICADA'}</span><button className="live-top-docs" title="Ir al centro documental" onClick={()=>go('documentos')}><FileText size={16}/><span>Documentos</span></button><button className="live-top-signout" title="Cerrar sesión" onClick={()=>void signOut(auth)}><LogOut size={15}/></button><span className="topbar-avatar">{(user.displayName||user.email||'US').slice(0,2).toUpperCase()}</span></div></header>
    <main className="workspace live-workspace">
 
-    <div className={"live-title-row "+(section==="resumen"?"acos-home-title":"")}><div><h1>{displaySection}</h1></div><div className="live-actions">{section==='prospectos'&&canSales&&<button className="btn btn-dark" onClick={()=>setModal('lead')}><Plus size={16}/> Nueva oportunidad</button>}{section==='solicitudes'&&<button className="btn btn-dark" onClick={()=>setModal('ticket')}><Plus size={16}/> Nueva solicitud</button>}{section==='documentos'&&canUpload&&<button className="btn btn-dark" onClick={()=>setModal('file')}><CloudUpload size={16}/> Subir archivo</button>}</div></div>
+    <div className={"live-title-row "+(section==="resumen"?"acos-home-title":"")}><div><h1>{displayTitle}</h1></div><div className="live-actions" hidden={focused}>{section==='prospectos'&&canSales&&<button className="btn btn-dark" onClick={()=>setModal('lead')}><Plus size={16}/> Nueva oportunidad</button>}{section==='solicitudes'&&<button className="btn btn-dark" onClick={()=>setModal('ticket')}><Plus size={16}/> Nueva solicitud</button>}{section==='documentos'&&canUpload&&<button className="btn btn-dark" onClick={()=>setModal('file')}><CloudUpload size={16}/> Subir archivo</button>}</div></div>
     {error&&<div className="live-error-banner"><LockKeyhole size={16}/><span>{error}</span><button onClick={()=>setError('')} aria-label="Cerrar error"><X size={16}/></button></div>}
     {notice&&<div className="live-success-banner"><CheckCircle2 size={17}/><span>{notice}</span><button onClick={()=>setNotice('')} aria-label="Cerrar aviso"><X size={16}/></button></div>}
-    <div className="live-body">
+    {catalogOpen&&<div className="data-card ed-block"><FocusBack onClick={()=>setCatalogOpen(false)}>Volver a {displaySection.toLocaleLowerCase()}</FocusBack><InsuranceCatalogBrowser internal/></div>}
+    <div className="live-body acos-focus-screen" hidden={catalogOpen||!!modal}>
      {section==='papelera'&&admin&&<AdminTrash user={user} records={enterprise}/>}
      {section==='roles-preview'&&admin&&<RoleViewPreview/>}
      {section==='registro-preview'&&admin&&<RegistrationPreview/>}
@@ -380,8 +389,8 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
       </div></div></>}
      
      {section!=='papelera'&&section!=='academy-admin'&&section!=='mail'&&section!=='mail-supervision'&&section!=='resumen'&&section!=='configuracion'&&section!=='roles-preview'&&section!=='registro-preview'&&section!=='sin-acceso'&&!(section==='equipo'&&route==='direccion/solicitudes')&&<>
-      {(section==='prospectos'||section==='polizas'||section==='clientes')&&role!=='cliente'&&<details className="data-card ac-catalog-workspace"><summary>Catálogo de seguros ACOS <span>Personas y empresas · Explorar ↓</span></summary><InsuranceCatalogBrowser internal/></details>}
-      <div className="live-search-row"><label><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar registros…" /></label></div>
+      {!focused&&(section==='prospectos'||section==='polizas'||section==='clientes')&&role!=='cliente'&&<button type="button" className="data-card ac-catalog-workspace acos-catalog-launch" onClick={()=>setCatalogOpen(true)}>Catálogo de seguros ACOS <span>Personas y empresas <ChevronRight size={15}/></span></button>}
+      {!focused&&<div className="live-search-row"><label><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar registros…" /></label></div>}
       {(section==='prospectos'||section==='polizas'&&!enterpriseAccess.canView||section==='documentos')&&(()=>{
         const kind:LiveCollection=section==='prospectos'?'leads':section==='polizas'?'policies':'documents';
         const data=filtered(rows[kind]||[]);
@@ -398,12 +407,12 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
      </>}
      {section==='documentos'&&enterpriseAccess.canView&&<EnterpriseDocumentCenter records={enterprise} search={search} user={user} admin={admin}/>}
      {section==='solicitudes'&&<ServiceDesk rows={filtered(tickets)} canResolve={canService} onResolve={resolveTicket}/>}
-     {section==='finanzas'&&<><TrialFinance rows={filtered(commissions)} records={enterprise} user={user} admin={admin}/><CommissionCutDesk rows={filtered(commissions)} own={!admin&&!([role,...grantedRoles].some(r=>['direccion','finanzas'].includes(r)))}/></>}
-     {enterpriseAccess.canView&&<div className="acos-enterprise-pane" hidden={section!=='clientes'&&section!=='polizas'}><EnterpriseDesk key={user.uid} members={admin?members:[]} visible={section==='clientes'||section==='polizas'} user={user} admin={admin} records={enterprise} access={enterpriseAccess} mode={enterpriseMode} openNewClient={route==='modulo/clientes/nuevo'} focusRequest={focusRequest} onChangeMode={mode=>special(mode==='issuance'?'modulo/clientes/emision':mode==='policies'?'modulo/polizas':mode==='renewals'?'modulo/polizas/renovaciones':'modulo/clientes')} search={search}/></div>}
+     {section==='finanzas'&&<><TrialFinance rows={filtered(commissions)} records={enterprise} user={user} admin={admin}/><div className="acos-focus-screen" hidden={!!focusedTitle}><CommissionCutDesk rows={filtered(commissions)} own={!admin&&!([role,...grantedRoles].some(r=>['direccion','finanzas'].includes(r)))}/></div></>}
+     {enterpriseAccess.canView&&<div className="acos-enterprise-pane" hidden={section!=='clientes'&&section!=='polizas'}><EnterpriseDesk key={user.uid} members={admin?members:[]} visible={!catalogOpen&&!modal&&(section==='clientes'||section==='polizas')} navigationKey={navigationKey} user={user} admin={admin} records={enterprise} access={enterpriseAccess} mode={enterpriseMode} openNewClient={route==='modulo/clientes/nuevo'} focusRequest={focusRequest} onChangeMode={mode=>special(mode==='issuance'?'modulo/clientes/emision':mode==='policies'?'modulo/polizas':mode==='renewals'?'modulo/polizas/renovaciones':'modulo/clientes')} search={search}/></div>}
      {section==='clientes'&&!enterpriseAccess.canView&&<div className="data-card ed-note">Este perfil no tiene acceso al expediente general.</div>}
-     {section==='polizas'&&enterpriseMode==='policies'&&enterpriseAccess.canView&&policies.length>0&&<details className="data-card ed-block"><summary>Registros preliminares anteriores ({policies.length}) · no son pólizas emitidas</summary><div className="table-wrap"><table><thead><tr><th>Cliente de referencia</th><th>Aseguradora</th><th>Producto</th><th>Estado anterior</th></tr></thead><tbody>{filtered(policies).map(r=><tr key={r.id}><td>{readable(r.clientName)}</td><td>{readable(r.insurer)}</td><td>{readable(r.product)}</td><td>{readable(r.status)}</td></tr>)}</tbody></table></div></details>}
+     {!focused&&section==='polizas'&&enterpriseMode==='policies'&&enterpriseAccess.canView&&policies.length>0&&<details className="data-card ed-block"><summary>Registros preliminares anteriores ({policies.length}) · no son pólizas emitidas</summary><div className="table-wrap"><table><thead><tr><th>Cliente de referencia</th><th>Aseguradora</th><th>Producto</th><th>Estado anterior</th></tr></thead><tbody>{filtered(policies).map(r=><tr key={r.id}><td>{readable(r.clientName)}</td><td>{readable(r.insurer)}</td><td>{readable(r.product)}</td><td>{readable(r.status)}</td></tr>)}</tbody></table></div></details>}
      {section==='equipo'&&<>
-      {canManage?<><StaffApprovalCenter user={user}/>{route!=='direccion/solicitudes'&&<StaffMembersCenter members={members as unknown as StaffMember[]}/>}</>:<div className="data-card live-list"><div className="data-card-head"><div><h3>Equipo autorizado</h3><p>Consulta de miembros según tu nivel de acceso.</p></div></div>
+      {canManage?(route==='direccion/solicitudes'?<StaffApprovalCenter user={user}/>:<StaffMembersCenter members={members as unknown as StaffMember[]}/>):<div className="data-card live-list"><div className="data-card-head"><div><h3>Equipo autorizado</h3><p>Consulta de miembros según tu nivel de acceso.</p></div></div>
       {members.length===0?<div className="live-empty"><Users size={28}/><strong>Sin miembros disponibles</strong></div>:<div className="table-wrap"><table><thead><tr><th>COLABORADOR</th><th>ÁREA</th><th>ESTADO</th></tr></thead><tbody>{filtered(members).map(m=><tr key={m.id}><td>{readable(m.displayName)}</td><td>{readable(m.department||m.role)}</td><td>{m.active===true?'Activo':'Inactivo'}</td></tr>)}</tbody></table></div>}</div>}
      </>}
      {section==='academy-admin'&&admin&&<AcademyAdmin/>}
@@ -420,7 +429,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
       {error&&<p className="live-error">{error}</p>}
       <button type="submit" className="btn btn-dark full" disabled={submitting}>{submitting?'Guardando…':'Guardar registro'} <ArrowRight size={16}/></button>
     </form>}</div></div>}
- </div>;
+ </div></WorkspaceFocusContext.Provider>;
 }
 export default function ConnectedWorkspace({onPublic}:{onPublic:()=>void}){
  useEffect(()=>{const link=document.createElement('link');link.rel='manifest';link.href='/private.webmanifest';document.head.appendChild(link);const viewport=document.querySelector<HTMLMetaElement>('meta[name=viewport]');const original=viewport?.content;if(viewport&&original&&!original.includes('viewport-fit'))viewport.content=original+', viewport-fit=cover';return()=>{link.remove();if(viewport&&original)viewport.content=original;};},[]);
