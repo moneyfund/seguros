@@ -36,7 +36,7 @@ function styles(){
  return '<styleSheet xmlns="'+ns+'"><fonts count="'+fonts.length+'">'+fonts.join('')+'</fonts><fills count="'+fills.length+'">'+fills.join('')+'</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+formats.length+'">'+formats.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 }
 type DashboardChart={title:string;kind:'doughnut'|'bar';labels:string[];values:number[];first:number;last:number;top:number;bottom:number;currency?:string};
-const chartPalette=['10313D','C99C31','388A85','527CA0','789D9B','806C9E','A66D58','A5B7B9','687B7E'];
+const chartPalette=['7EA5BD','C99C31','388A85','527CA0','789D9B','9C83B0','C78D75','A5B7B9','879B9E'];
 const officeRel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const packageRel='http://schemas.openxmlformats.org/package/2006/relationships';
 const chartNS='http://schemas.openxmlformats.org/drawingml/2006/chart';
