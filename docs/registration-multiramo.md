@@ -7,7 +7,7 @@ Fuente funcional: PARAMETROS.pdf, cuatro páginas, proporcionado por ACOS el 6 d
 - Modelar expediente natural/jurídico y representante legal, datos estructurados de riesgo, beneficiarios y cesiones; limitar visibilidad de salud e ingresos.
 - Adaptar Data Connect y el puente Firestore antes de permitir guardado; hoy las reglas y registerExternalPolicy restringen productKey a VEHICLE_MANDATORY. Mantener emisión SOA sin cambios. Diseñar archivos por ramo y sus permisos; no reciclar los tres slots vehiculares.
 - Corregir listados, búsqueda, editor, historial, documentos, comisiones y reportes para presentar ramo real. Pruebas de acceso por rol, escritura y lectura, archivos, auditoría, edición y recuperación.
-- La rama visual no modifica reglas, base de datos, ni habilita escrituras de otros ramos.
+- La selección interna permite provisionalmente las cinco aseguradoras para todos los ramos, incluido Fianzas. Los formularios no SOA usan los requisitos recibidos (o temas orientativos del catálogo si faltan requisitos oficiales) y son de revisión en memoria, sin persistencia, carga documental ni emisión. No usar datos reales. La UI no modifica reglas ni base de datos ni habilita escrituras de otros ramos.
  
 ## Diseño de producción
 Indicadores calculados de registros reales, no cifras de la imagen LifeCo. Tarjetas blancas, borde de acento, gráficos de producción por asesor/ramo/compañía, tabla de casos y filtros de fechas. Mantener monedas separadas y distinguir prima anual, estado y comisión.

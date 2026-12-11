@@ -1,6 +1,6 @@
 /** Requisitos entregados por ACOS en PARAMETROS.pdf (4 páginas).
  * Inventario de campos, no habilitación comercial ni reglas de suscripción.
- * Los ramos no SOA permanecen bloqueados hasta validar persistencia, permisos y aseguradoras.
+ * Los ramos no SOA tienen formularios de revisión sin persistencia hasta validar permisos y aseguradoras.
  */
 export type RequirementGroup={title:string;fields:readonly string[]};
 const group=(title:string,fields:string[]):RequirementGroup=>({title,fields});
