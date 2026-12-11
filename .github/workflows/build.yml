@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Issuance workflow unit tests
-        run: node --experimental-strip-types --test tests/issuance-workflow.test.mjs tests/attachment-deadline.test.mjs tests/private-attachment.test.mjs tests/operation-math.test.mjs tests/insurance-catalog.test.mjs tests/vehicle-catalog.test.mjs tests/circulation-parser.test.mjs tests/session-mode.test.mjs
+        run: node --experimental-strip-types --test tests/issuance-workflow.test.mjs tests/attachment-deadline.test.mjs tests/private-attachment.test.mjs tests/operation-math.test.mjs tests/insurance-catalog.test.mjs tests/vehicle-catalog.test.mjs tests/circulation-parser.test.mjs tests/session-mode.test.mjs tests/customer-shadow.test.mjs
       - name: Install isolated SQL runtime dependencies
         run: npm ci --prefix dataconnect/backend --omit=dev --no-audit --no-fund
       - name: Verify SQL runtime dependency imports
@@ -35,5 +35,7 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_acos_mail.py' -v
       - name: ACOS private attachment relay unit tests (mock upstream)
         run: python3 -m unittest discover -s tests -p 'test_acos_attachment.py' -v
+      - name: SQL read-only gateway unit tests (mock upstream)
+        run: python3 -m unittest discover -s tests -p 'test_acos_sql_customers.py' -v
       - name: Typecheck and build
         run: npm run typecheck && npm run build
