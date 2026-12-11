@@ -156,8 +156,26 @@ try {
       const entry=page.locator('#acos-external-entry');
       await entry.waitFor();
       const selector=entry.getByRole('combobox',{name:'Tipo de seguro'});await selector.waitFor();assert.equal(await selector.locator('optgroup').count(),2);assert.equal(await selector.locator('optgroup[label="Pólizas personales"] option').count(),7);assert.equal(await selector.locator('optgroup[label="Pólizas empresariales"] option').count(),14);assert.equal(await entry.locator('.acos-product-choice').count(),0);await page.screenshot({path:resolve(output,profile+'-policy-selector.png'),animations:'disabled'});await selector.selectOption('LIFE');
-      await entry.getByText('Registro aún no habilitado para este ramo',{exact:true}).waitFor();
-      assert.equal(await entry.locator('form').count(),0);
+      assert.equal(await entry.locator('.acos-carrier-choices .ed-carrier').count(),5);
+      await entry.locator('.acos-carrier-choices .ed-carrier').filter({hasText:'INISER'}).click();
+      const review=entry.locator('#acos-external-form');await review.waitFor();
+      await review.getByLabel('Nombre completo').fill('Cliente de ensayo multirramo');
+      await review.getByRole('button',{name:'Continuar'}).click();
+      await review.getByRole('button',{name:'Continuar'}).click();
+      await review.getByLabel('Estatura',{exact:true}).fill('Dato ficticio');
+      assert.equal(await review.getByLabel('Estatura',{exact:true}).inputValue(),'Dato ficticio');
+      assert.equal(await review.getByLabel('Producto',{exact:true}).inputValue(),'Seguro de vida');
+      assert.equal(await review.getByLabel(/Placa/).count(),0);
+      await review.getByRole('button',{name:'Atrás'}).click();
+      await review.getByRole('button',{name:'Atrás'}).click();
+      await review.getByLabel('Nombre completo').fill('');
+      await entry.getByRole('button',{name:'Cambiar aseguradora'}).click();
+      const types=['HEALTH','AUTO','HOME','TRAVEL','PERSONAL_ACCIDENT','THEFT','AGRICULTURE','MEDICAL_EXPENSES','SME','EQUIPMENT_TREC','CARGO','DIRECTORS_DO','PROFESSIONAL_EO','FIRE','LIABILITY','CONTRACTOR','CONSTRUCTION_CAR','SURETY'];
+      for(const type of types){
+        await entry.getByRole('button',{name:'Cambiar seguro'}).click();
+        await entry.getByRole('combobox',{name:'Tipo de seguro'}).selectOption(type);
+        assert.equal(await entry.locator('.acos-carrier-choices .ed-carrier').count(),5,type);
+      }
       await entry.getByRole('button',{name:'Cambiar seguro'}).click();
       await entry.getByRole('combobox',{name:'Tipo de seguro'}).selectOption('VEHICLE_MANDATORY');
       assert.equal(await entry.locator('.acos-carrier-choices .ed-carrier').count(),5);
