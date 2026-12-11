@@ -23,10 +23,12 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Issuance workflow unit tests
-        run: node --experimental-strip-types --test tests/issuance-workflow.test.mjs tests/attachment-deadline.test.mjs tests/operation-math.test.mjs tests/insurance-catalog.test.mjs tests/vehicle-catalog.test.mjs tests/circulation-parser.test.mjs tests/session-mode.test.mjs
+        run: node --experimental-strip-types --test tests/issuance-workflow.test.mjs tests/attachment-deadline.test.mjs tests/private-attachment.test.mjs tests/operation-math.test.mjs tests/insurance-catalog.test.mjs tests/vehicle-catalog.test.mjs tests/circulation-parser.test.mjs tests/session-mode.test.mjs
       - name: SQL domain and customer service unit tests (no production credentials)
         run: node --test dataconnect/domain/*.test.mjs dataconnect/backend/*.test.mjs
       - name: ACOS Mail gateway unit tests (no provider connection)
         run: python3 -m unittest discover -s tests -p 'test_acos_mail.py' -v
+      - name: ACOS private attachment relay unit tests (mock upstream)
+        run: python3 -m unittest discover -s tests -p 'test_acos_attachment.py' -v
       - name: Typecheck and build
         run: npm run typecheck && npm run build

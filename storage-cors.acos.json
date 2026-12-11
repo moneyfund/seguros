@@ -1,7 +1,9 @@
 [
   {
     "origin": [
-      "https://seguros-green.vercel.app"
+      "https://seguros-green.vercel.app",
+      "https://admin.acosseguros.com",
+      "https://portal.acosseguros.com"
     ],
     "method": [
       "GET",
@@ -13,7 +15,11 @@
       "Authorization",
       "X-Firebase-Storage-Version",
       "X-Goog-Upload-Protocol",
-      "Range"
+      "Range",
+      "Content-Range",
+      "X-Firebase-AppCheck",
+      "X-Firebase-GMPID",
+      "X-Firebase-Storage-XSRF"
     ],
     "maxAgeSeconds": 3600
   }

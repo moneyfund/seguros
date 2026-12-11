@@ -2,7 +2,8 @@ import { useEffect,useState } from 'react';
 import { collection,doc,onSnapshot,query,where,addDoc,setDoc,runTransaction,writeBatch,serverTimestamp, type DocumentReference } from 'firebase/firestore';
 import { ref,uploadBytesResumable,getBlob,getMetadata,deleteObject } from 'firebase/storage';
 import type { User } from 'firebase/auth';
-import { db,storage,companyId } from './firebase';
+import { auth,db,storage,companyId } from './firebase';
+import {readPrivateAttachment,AttachmentGatewayUnavailable} from './privateAttachment';
 import type { EnterpriseRole } from './backend';
 import type { Section } from './data';
 import {dateOnly} from './operationMath';
@@ -174,11 +175,26 @@ export async function markSeen(user:User,r:RequestRecord){
 // Authenticated reads only. No download-token URLs or persistent document cache.
 export async function readAttachment(r:RequestRecord,name:string){
  if(!name||![...Object.values(r.files),r.pdf].includes(name))throw Error('Archivo no asociado a la solicitud.');
- const blob=await withDeadline(getBlob(ref(storage,path(r.id,name)),maxUploadBytes),25000,'La lectura excedió 25 segundos. Revisa la conexión y la configuración CORS de Storage; puedes reintentar sin cerrar el expediente.');
- if(!blob.size)throw Error('El documento está vacío.');
- if(name===r.pdf){if(blob.type!=='application/pdf')throw Error('El archivo no es un PDF válido.');}
- else if(!['image/jpeg','image/png','image/webp'].includes(blob.type))throw Error('El archivo no es una fotografía compatible.');
- return blob;
+ const user=auth.currentUser;
+ if(!user||!user.emailVerified)throw Error('Inicia sesión con una cuenta verificada para abrir documentos.');
+ const current=()=>auth.currentUser===user;
+ const token=await withDeadline(user.getIdToken(),10000,'No se pudo verificar la sesión a tiempo.');
+ let blob:Blob;
+ try{blob=await readPrivateAttachment(r.id,name,token,current);}
+ catch(e){
+  if(!(e instanceof AttachmentGatewayUnavailable)||!current())throw e;
+  // An unavailable relay is not an authorization failure. The SDK is a private fallback.
+  blob=await withDeadline(getBlob(ref(storage,path(r.id,name)),maxUploadBytes),10000,'No se pudo conectar con el servicio de documentos. Reintenta.');
+ }
+ if(!current())throw Error('La sesión cambió. Vuelve a abrir el expediente.');
+ if(!blob.size||blob.size>maxUploadBytes)throw Error('El documento está vacío o supera 8 MB.');
+ if(name===r.pdf){
+  const b=new Uint8Array(await blob.slice(0,5).arrayBuffer());
+  if(String.fromCharCode(...b)!=='%PDF-')throw Error('El archivo no es un PDF válido.');
+  return blob.slice(0,blob.size,'application/pdf');
+ }
+ const type=await detectImageType(blob);
+ return blob.slice(0,blob.size,type);
 }
 export function saveAttachment(blob:Blob,name:string){
  const url=URL.createObjectURL(blob);
