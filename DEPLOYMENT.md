@@ -28,3 +28,9 @@ Proyecto: `moneyfund/seguros`. Aplicación React + Vite. Esta política rige el 
 **Dominio observado en el panel de Vercel:** `seguros-green.vercel.app` (proyecto `seguros`). Validar públicamente tras publicar el commit de integración; no dar por finalizada la configuración de Deployment Protection ni Firebase hasta comprobar el acceso.
 
 **Proyecto duplicado observado:** `seguros-mknk`. Revisar variables de entorno y dominios antes de desactivar la integración Git o eliminarlo; la consolidación del código en GitHub no desactiva por sí sola un proyecto Vercel.
+
+## Lectura privada de documentos empresariales
+
+`/api/acos-attachment` recupera el archivo de Storage con el ID token de la sesión que solicita la lectura, no con una cuenta de servicio. Las reglas existentes siguen autorizando cada fragmento. El relay se limita al bucket de ACOS y a `companies/main/enterpriseTrial/{requestId}/{fileName}`; sin URLs con tokens, sin caché ni registros de credenciales. Lee en fragmentos de 2 MiB para soportar los archivos de hasta 8 MiB. Ante indisponibilidad del relay, se intenta la lectura autenticada del SDK; nunca se relajan permisos ante una denegación de Storage.
+
+La configuración `storage-cors.acos.json` contempla los dominios internos actuales y el temporal. Aplicarla al bucket requiere acceso administrativo de Google Cloud, previa revisión de la configuración vigente; versionar el JSON no modifica el bucket. Para validar producción usar documentos ficticios existentes con una cuenta autorizada y verificar rechazo con una cuenta sin permisos. No hay que volver a subir documentos existentes si sus objetos siguen en el bucket.

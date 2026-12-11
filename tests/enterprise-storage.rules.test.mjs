@@ -57,6 +57,9 @@ test('Storage: own attachments, authorized service readers, assigned reviewer an
  await setRequest({status:'ISSUED',pdf});
  await assertSucceeds(getBytes(file(agent,pdf)));
  await assertSucceeds(getBytes(file(service,pdf)));
+ const owner=env.authenticatedContext('owner-read-issued',{email:'amyblandon171@gmail.com',email_verified:true});
+ await assertSucceeds(getBytes(ref(owner.storage(),path(jpg))));
+ await assertSucceeds(getBytes(ref(owner.storage(),path(pdf))));
  await assertFails(getBytes(file(other,pdf)));
  await assertFails(upload(operator,pdf,policy,'application/pdf'));
  await env.withSecurityRulesDisabled(async c=>updateDoc(doc(c.firestore(),root+'members/'+agent),{active:false}));
