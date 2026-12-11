@@ -13,7 +13,7 @@ test('XLSX is a real ZIP and keeps user text as inline string, not formula',()=>
  const bytes=workbook(report);const text=new TextDecoder().decode(bytes);
  assert.equal(new DataView(bytes.buffer).getUint32(0,true),0x04034b50);
  assert.ok(text.includes('xl/worksheets/sheet2.xml'));
- assert.ok(text.includes('t="inlineStr"><is><t xml:space="preserve">=1+1'));
+ assert.ok(/t="inlineStr"(?: s="\d+")?><is><t xml:space="preserve">=1\+1/.test(text));
  assert.ok(text.includes('<v>15.25</v>'));
  assert.ok(!text.includes('<f>'));
 });
@@ -28,4 +28,15 @@ test('date filtering is inclusive, supports open endpoints, and rejects impossib
  assert.equal(overlaps('2026-01-01','2026-12-31',{from:'2026-12-31',to:'2027-01-01'}),true);
  assert.equal(overlaps('2026-01-01','2026-12-30',{from:'2026-12-31',to:''}),false);
  assert.equal(overlaps('2026-01-01','2026-03-01',{from:'',to:'2026-01-01'}),true);
+});
+
+test('professional reports preserve numeric summary, styled rows and frozen filtered details',()=>{
+ const r={...report,metadata:[['Período','2026']],summary:{count:'101 registros',columns:['Moneda','Comisión','Abonado','Saldo'],rows:[['USD',20.25,5,15.25],['NIO',0,0,0]]}};
+ const book=new TextDecoder().decode(workbook(r));
+ assert.match(book,/<mergeCells count="/);
+ assert.match(book,/<pane ySplit="5" topLeftCell="A6"/);
+ assert.match(book,/<autoFilter ref="A5:B106"/);
+ assert.match(book,/<v>20.25<\/v>/);
+ assert.match(book,/showGridLines="0"/);
+ assert.match(new TextDecoder().decode(pdf(r)),/0\.144 0 0 -0\.144/);
 });
