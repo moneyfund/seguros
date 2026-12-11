@@ -34,6 +34,7 @@ export function permissions(admin:boolean,roles:EnterpriseRole[],sections:Sectio
 }
 export function useEnterpriseRecords(uid:string,canView:boolean,wide:boolean,admin=false){
  const [enabled,setEnabled]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState('');
+ const [reportsReady,setReportsReady]=useState(false);
  const [clients,setClients]=useState<Customer[]>([]),[requests,setRequests]=useState<RequestRecord[]>([]);
  useEffect(()=>{
   setEnabled(false);setClients([]);setRequests([]);setLoading(true);setError('');
@@ -43,18 +44,18 @@ export function useEnterpriseRecords(uid:string,canView:boolean,wide:boolean,adm
   return()=>{live=false;stop();};
  },[uid,canView]);
  useEffect(()=>{
-  setClients([]);setRequests([]);
+  setClients([]);setRequests([]);setReportsReady(false);
   if(!enabled||!canView)return;
   const scoped=(name:string,key:string)=>wide?root(name):query(root(name),where(key,'==',uid));
-  let live=true;
-  const fail=(e:Error)=>{if(live){setClients([]);setRequests([]);setError(e.message);}};
-  const a=onSnapshot(scoped('enterpriseClients','ownerUid'),s=>{if(live)setClients(s.docs.map(d=>({...d.data(),id:d.id} as Customer)));},fail);
-  const b=onSnapshot(scoped('enterpriseIssuance','agentUid'),s=>{if(live)setRequests(s.docs.map(d=>({...d.data(),id:d.id} as RequestRecord)));},fail);
+  let live=true,clientsReady=false,requestsReady=false;
+  const fail=(e:Error)=>{if(live){setClients([]);setRequests([]);setReportsReady(false);setError(e.message);}};
+  const a=onSnapshot(scoped('enterpriseClients','ownerUid'),s=>{if(live){setClients(s.docs.map(d=>({...d.data(),id:d.id} as Customer)));clientsReady=true;setReportsReady(clientsReady&&requestsReady);}},fail);
+  const b=onSnapshot(scoped('enterpriseIssuance','agentUid'),s=>{if(live){setRequests(s.docs.map(d=>({...d.data(),id:d.id} as RequestRecord)));requestsReady=true;setReportsReady(clientsReady&&requestsReady);}},fail);
   return()=>{live=false;a();b();};
  },[uid,enabled,canView,wide]);
  const visibleClients=clients.filter(c=>!c.archived);
  const visibleRequests=requests.filter(r=>!r.archived&&visibleClients.some(c=>c.id===r.clientId)).map(r=>({...r,clientName:clients.find(c=>c.id===r.clientId)?.fullName||r.clientName}));
- return {enabled,loading,error,clients:visibleClients,requests:visibleRequests,archivedClients:admin?clients.filter(c=>c.archived):[],archivedRequests:admin?requests.filter(r=>r.archived):[]};
+ return {enabled,loading,error,reportsReady,clients:visibleClients,requests:visibleRequests,archivedClients:admin?clients.filter(c=>c.archived):[],archivedRequests:admin?requests.filter(r=>r.archived):[]};
 }
 export type EnterpriseRecords=ReturnType<typeof useEnterpriseRecords>;
 function cleanCustomer(values:Omit<Customer,'id'|'ownerUid'|'trial'>){
