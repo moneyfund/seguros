@@ -40,3 +40,35 @@ test('professional reports preserve numeric summary, styled rows and frozen filt
  assert.match(book,/showGridLines="0"/);
  assert.match(new TextDecoder().decode(pdf(r)),/0\.144 0 0 -0\.144/);
 });
+
+test('executive dashboard embeds official logo and native charts with filters and separate currencies',()=>{
+ const x={title:'Estado de comisiones',subtitle:'Período',notes:[],headers:['Agente','Aseguradora','Moneda','Comisión registrada','Abonado acumulado','Saldo pendiente','Estado'],rows:[['Ana','A & B','USD',125,50,75,'Parcial'],['Luis','=1+1','NIO',800,800,0,'Pagada']],totals:[],summary:{count:'2 registros',columns:['Moneda','Comisión registrada','Abonado acumulado','Saldo pendiente'],rows:[['USD',125,50,75],['NIO',800,800,0]]}};
+ const b=new TextDecoder().decode(workbook(x));
+ assert.match(b,/xl\/media\/acos-logo\.png/);
+ assert.match(b,/xl\/drawings\/drawing1\.xml/);
+ assert.match(b,/<c:doughnutChart>/);
+ assert.match(b,/<c:barChart>/);
+ assert.match(b,/COMISIONES · USD/);
+ assert.match(b,/COMISIONES · NIO/);
+ assert.match(b,/<c:f>Resumen!\$D\$\d+:\$D\$\d+<\/c:f>/);
+ assert.match(b,/<c:v>125<\/c:v>/);
+ assert.match(b,/<c:v>800<\/c:v>/);
+ assert.match(b,/A &amp; B/);
+ assert.match(b,/<autoFilter ref="A5:G7"/);
+ assert.ok(!b.includes('<f>'));
+ const empty=new TextDecoder().decode(workbook({...x,rows:[],summary:{...x.summary,rows:[['USD',0,0,0],['NIO',0,0,0]]}}));
+ assert.ok(empty.includes('SIN MOVIMIENTOS'));
+ assert.ok(!empty.includes('<c:barChart>'));
+ assert.ok(!empty.includes('<c:doughnutChart>'));
+});
+test('policy dashboard graphs real premiums separately and retains missing amounts and policy numbers',()=>{
+ const x={title:'Pólizas del cliente',subtitle:'Historial',notes:[],headers:['Número de póliza','Aseguradora','Tipo de seguro','Estado de vigencia','Moneda','Prima'],rows:[['0001','A','Vehicular','Vigente','USD',25.5],['0002','A','Vehicular','Vigente','NIO',100],['0003','B','Vida','Vencida','USD','Sin registrar']],totals:[],summary:{count:'3 pólizas',columns:['Moneda','Prima total'],rows:[['USD',25.5],['NIO',100]]}};
+ const b=new TextDecoder().decode(workbook(x));
+ assert.match(b,/PÓLIZAS POR TIPO DE SEGURO/);
+ assert.match(b,/PRIMAS POR ASEGURADORA · USD/);
+ assert.match(b,/PRIMAS POR ASEGURADORA · NIO/);
+ assert.match(b,/<c:v>25.5<\/c:v>/);
+ assert.match(b,/<c:v>100<\/c:v>/);
+ assert.match(b,/<t xml:space="preserve">0001<\/t>/);
+ assert.match(b,/<t xml:space="preserve">Sin registrar<\/t>/);
+});
