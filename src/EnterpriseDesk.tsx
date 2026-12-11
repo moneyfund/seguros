@@ -1,3 +1,4 @@
+import {ClientReports} from './BusinessReports';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {FocusBack,useWorkspaceFocus} from './WorkspaceFocus';
 import type {User} from 'firebase/auth';
@@ -116,6 +117,7 @@ export default function EnterpriseDesk({user,records,access,mode,onChangeMode,se
       <div className="ed-profile-grid">{[['Identificación',client.profile?.documentType+' '+(client.profile?.documentNumber||'')],['Fecha de nacimiento',client.profile?.birthDate],['Nacionalidad',client.profile?.nationality],['Ocupación',client.profile?.occupation],['Teléfono alternativo',client.profile?.alternatePhone],['Departamento / municipio',[client.profile?.department,client.city].filter(Boolean).join(' / ')],['Dirección',client.profile?.address]].map(([k,v])=><div key={k}><small>{k}</small><strong>{!v||v.startsWith('undefined')?'Sin registrar':v}</strong></div>)}</div>
       {admin&&<div className="ed-button-row"><button className="btn btn-soft" type="button" onClick={()=>setEdit(edit==='client'?null:'client')}>Editar cliente</button><ArchiveAction user={user} kind="enterpriseClients" id={client.id} label={client.fullName} blocked={dossier.length>0}/></div>}
       
+      {admin&&<ClientReports key={client.id} client={client} policies={issued} members={members} ready={records.reportsReady&&!records.error}/>}
       {access.sales&&access.issuance&&(admin||client.ownerUid===user.uid)&&<div className="ed-next"><div><strong>Registrar póliza ya emitida</strong><small>Selecciona el seguro y la aseguradora.</small></div><button className="btn btn-dark" disabled={busy} onClick={()=>{setRegister('existing');setEdit(null);}}><Plus size={16}/> Registrar nueva póliza</button></div>}
       <div className="ed-head"><div><h4>Aseguradoras del expediente</h4><p>Selecciona el logo para consultar las pólizas registradas.</p></div><button className="btn btn-soft" onClick={()=>setCarrier(null)}>Todas</button></div>
       <div className="ed-carriers">{nicaraguanInsurers.map(i=>{const count=issued.filter(r=>r.insurerId===i.id).length;return <button key={i.id} type="button" className={'ed-carrier '+(count?'has-policy':'')} aria-pressed={carrier===i.id} onClick={()=>setCarrier(carrier===i.id?null:i.id)}><InsurerLogo insurer={i}/><strong>{i.displayName}</strong><small>{count?count+' póliza(s)':'Sin pólizas'}</small></button>;})}</div>
