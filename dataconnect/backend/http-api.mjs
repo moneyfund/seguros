@@ -41,7 +41,7 @@ export function createCustomerHttpServer({ service, mode = 'disabled', allowedOr
   return createServer({ requestTimeout: 15000, headersTimeout: 10000, maxHeaderSize: 16384 }, async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
-      if (req.method === 'GET' && url.pathname === '/healthz') return send(res, 200, { status: 'ok', mode });
+      if (req.method === 'GET' && (url.pathname === '/health' || url.pathname === '/healthz')) return send(res, 200, { status: 'ok', mode });
       if (url.pathname !== '/v1/customers') return send(res, 404, { error: 'NOT_FOUND' });
       const origin = req.headers.origin;
       if (origin) {

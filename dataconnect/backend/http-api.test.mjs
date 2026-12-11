@@ -18,7 +18,12 @@ test('default is disabled, no credentials or service required', async () => {
   assert.throws(() => readConfig({ ACOS_SQL_MODE: 'bad' }), /INVALID/);
   assert.throws(() => readConfig({ ACOS_SQL_ORIGINS: 'http://example.com' }), /INVALID/);
   await withServer({}, async url => {
-    assert.equal((await fetch(url + '/healthz')).status, 200);
+    for (const path of ['/health', '/healthz']) {
+      const response = await fetch(url + path);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.deepEqual(await response.json(), { status: 'ok', mode: 'disabled' });
+    }
     assert.equal((await fetch(url + '/v1/customers')).status, 503);
   });
 });
@@ -26,6 +31,9 @@ test('read-only mode, no credentials, origin and page validation', async () => {
   let calls = 0;
   const service = { list: async (token, page) => { calls++; assert.equal(token, 'test-token'); return page; } };
   await withServer({ service, mode: 'read-only', allowedOrigins: ['https://admin.acosseguros.com'] }, async url => {
+    const health = await fetch(url + '/health');
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { status: 'ok', mode: 'read-only' });
     const path = url + '/v1/customers';
     assert.equal((await fetch(path)).status, 401);
     assert.equal((await fetch(path, { method: 'POST', headers: json, body: '{}' })).status, 403);
