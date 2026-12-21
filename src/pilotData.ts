@@ -12,6 +12,7 @@ import { deleteObject, getBlob, ref, uploadBytes } from 'firebase/storage';
 import type { User } from 'firebase/auth';
 import { companyId, db, storage } from './firebase';
 import { insurerById } from './insurers';
+import {isCarrierProductName} from './carrierCatalog';
 
 export type PilotCollection =
   'pilotClients'|'pilotLeads'|'pilotPolicies'|'pilotTickets'|'pilotCommissions'|'pilotDocuments'|'pilotActivities';
@@ -119,7 +120,7 @@ export async function createPilotLead(user:User,input:{
 }) {
   requireOwner(user);await checkClient(input.clientId);
   const product=required(input.product,'Producto',100);
-  if(input.insurerId && !insurerById(input.insurerId))throw new Error('Seleccioná una aseguradora del catálogo.');
+  if(!input.insurerId||!isCarrierProductName(input.insurerId,product))throw new Error('Seleccioná una aseguradora y uno de sus seguros disponibles.');
   const estimatedPremium=amount(input.estimatedPremium,'Prima estimada');
   const newLead=doc(pilotCollection('pilotLeads'));
   const batch=writeBatch(db);
@@ -150,6 +151,7 @@ export async function createPilotPolicy(user:User,input:{
   const insuranceCompany=insurerById(input.insurerId);
   if(!insuranceCompany)throw new Error('Seleccioná una de las aseguradoras verificadas ante SIBOIF.');
   const product=required(input.product,'Producto',100);
+  if(!isCarrierProductName(insuranceCompany.id,product))throw new Error('El seguro seleccionado no pertenece a esta aseguradora.');
   const premium=amount(input.premium,'Prima');
   const commissionRate=amount(input.commissionRate,'Porcentaje de comisión');
   if (commissionRate>100) throw new Error('La comisión no puede superar el 100%.');

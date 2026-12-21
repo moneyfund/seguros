@@ -29,7 +29,8 @@ import {
 import { money, navigationByRole, roles, type Section } from './data';
 import InsuranceCatalogBrowser, { ProductOptions } from './InsuranceCatalogBrowser';
 
-import { nicaraguanInsurers } from './insurers';
+import { nicaraguanInsurers, insurerFromText } from './insurers';
+import {CarrierProductOptions} from './CarrierProductOptions';
 
 import EnterpriseDesk from './EnterpriseDesk';
 import {FocusBack,WorkspaceFocusContext} from './WorkspaceFocus';
@@ -197,7 +198,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
  const [error,setError]=useState('');
  const [roleSelections,setRoleSelections]=useState<Record<string,EnterpriseRole>>({});
  const fileInput=useRef<HTMLInputElement>(null);
- const [form,setForm]=useState({name:'',product:'Seguro de vida',amount:'',channel:'Web',type:'Consulta',detail:'',insurer:'INISER'});
+ const [form,setForm]=useState({name:'',product:'',amount:'',channel:'Web',type:'Consulta',detail:'',insurer:''});
  const canMail=admin||role!=='cliente';
  const activeTabs=admin?navigationByRole.direccion:(grantedSections!==null?grantedSections:navigationByRole[role]);
  const enterpriseAccess=permissions(admin,grantedRoles.length?grantedRoles:[role],activeTabs);
@@ -287,7 +288,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
    }
    setSection(activeTabs.includes('resumen')?'resumen':activeTabs[0]||'resumen');
  },[route,admin,activeTabs,enterpriseAccess.canView,canMail]);
- function clearForm(){setForm({name:'',product:'Seguro de vida',amount:'',channel:'Web',type:'Consulta',detail:'',insurer:'INISER'});setModal(null);}
+ function clearForm(){setForm({name:'',product:'',amount:'',channel:'Web',type:'Consulta',detail:'',insurer:''});setModal(null);}
  async function submit(e:FormEvent) {
    e.preventDefault();setSubmitting(true);setError('');
    try {
@@ -389,7 +390,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
       </div></div></>}
      
      {section!=='papelera'&&section!=='academy-admin'&&section!=='mail'&&section!=='mail-supervision'&&section!=='resumen'&&section!=='configuracion'&&section!=='roles-preview'&&section!=='registro-preview'&&section!=='sin-acceso'&&!(section==='equipo'&&route==='direccion/solicitudes')&&<>
-      {!focused&&(section==='prospectos'||section==='polizas'||section==='clientes')&&role!=='cliente'&&<button type="button" className="data-card ac-catalog-workspace acos-catalog-launch" onClick={()=>setCatalogOpen(true)}>Catálogo de seguros ACOS <span>Personas y empresas <ChevronRight size={15}/></span></button>}
+      {!focused&&(section==='prospectos'||section==='polizas'||section==='clientes')&&role!=='cliente'&&<button type="button" className="data-card ac-catalog-workspace acos-catalog-launch" onClick={()=>setCatalogOpen(true)}>Catálogo de seguros ACOS <span>Por aseguradora y ramo <ChevronRight size={15}/></span></button>}
       {!focused&&<div className="live-search-row"><label><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar registros…" /></label></div>}
       {(section==='prospectos'||section==='polizas'&&!enterpriseAccess.canView||section==='documentos')&&(()=>{
         const kind:LiveCollection=section==='prospectos'?'leads':section==='polizas'?'policies':'documents';
@@ -425,7 +426,7 @@ export function LivePanel({user,role,admin,grantedRoles,grantedSections,onPublic
   <MobileNavigation admin={admin} items={bottomItems} moreItems={menuItems} activity={activityRows} attention={attention} sheet={sheet} setSheet={setSheet} onPublic={onPublic} onSignOut={()=>void signOut(auth)}/>
   {modal&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)clearForm();}}><div className="modal" role="dialog" aria-modal="true"><div className="modal-header"><div><span className="eyebrow">REGISTRO</span><h2>{modal==='lead'?'Nueva oportunidad':modal==='ticket'?'Nueva solicitud':modal==='policy'?'Expediente preliminar':'Adjuntar documento'}</h2><p>Registro interno de cartera.</p></div><button className="icon-btn" onClick={clearForm} aria-label="Cerrar"><X size={18}/></button></div>{modal==='file'?<div className="live-file-form"><p>PDF o imagen · Máximo 8 MB.</p><button className="btn btn-dark full" disabled={submitting} onClick={()=>fileInput.current?.click()}><CloudUpload size={16}/> {submitting?'Subiendo…':'Elegir desde el dispositivo'}</button><input ref={fileInput} hidden type="file" accept=".pdf,image/jpeg,image/png,image/webp" onChange={e=>{void pickFile(e.target.files);e.target.value='';}}/><button className="btn btn-soft full" disabled={submitting} onClick={()=>document.getElementById('live-camera-input')?.click()}><Camera size={16}/> Abrir cámara</button><input hidden id="live-camera-input" type="file" accept="image/*" capture="environment" onChange={e=>{void pickFile(e.target.files);e.target.value='';}}/></div>:<form className="modal-form" onSubmit={e=>void submit(e)}>
       <label>{modal==='lead'?'Nombre del prospecto':modal==='policy'?'Nombre de referencia del cliente':'Asunto de la solicitud'}<input required minLength={2} value={form.name} onChange={e=>setForm(s=>({...s,name:e.target.value}))} placeholder={modal==='ticket'?'Ej. Solicitud de seguimiento':'Nombre de ejemplo'}/></label>
-      {modal==='ticket'?<><label>Tipo<select value={form.type} onChange={e=>setForm(s=>({...s,type:e.target.value}))}><option>Consulta</option><option>Modificación</option><option>Renovación</option><option>Siniestro</option></select></label><label>Detalle<textarea required maxLength={2000} rows={4} value={form.detail} onChange={e=>setForm(s=>({...s,detail:e.target.value}))}/></label></>:<><label>Producto<select value={form.product} onChange={e=>setForm(s=>({...s,product:e.target.value}))}><ProductOptions/></select></label>{modal==='policy'&&<><label>Aseguradora registrada ante SIBOIF<select required value={form.insurer} onChange={e=>setForm(s=>({...s,insurer:e.target.value}))}>{nicaraguanInsurers.map(i=><option key={i.id} value={i.displayName}>{i.displayName}</option>)}</select></label><p className="ins-policy-ref"><ShieldCheck size={15}/> Registro interno de referencia. No emite pólizas oficiales ni consulta aseguradoras.</p></>}{modal==='lead'&&<label>Origen<select value={form.channel} onChange={e=>setForm(s=>({...s,channel:e.target.value}))}><option>Web</option><option>WhatsApp</option><option>Referido</option><option>Redes</option></select></label>}<label>{modal==='lead'?'Prima estimada (USD)':'Prima de referencia (USD)'}<input type="number" min={0} required value={form.amount} onChange={e=>setForm(s=>({...s,amount:e.target.value}))}/></label></>}
+      {modal==='ticket'?<><label>Tipo<select value={form.type} onChange={e=>setForm(s=>({...s,type:e.target.value}))}><option>Consulta</option><option>Modificación</option><option>Renovación</option><option>Siniestro</option></select></label><label>Detalle<textarea required maxLength={2000} rows={4} value={form.detail} onChange={e=>setForm(s=>({...s,detail:e.target.value}))}/></label></>:<>{modal==='policy'&&<><label>Aseguradora registrada ante SIBOIF<select required value={form.insurer} onChange={e=>setForm(s=>({...s,insurer:e.target.value,product:''}))}><option value="">Seleccionar aseguradora…</option>{nicaraguanInsurers.map(i=><option key={i.id} value={i.displayName}>{i.displayName}</option>)}</select></label><p className="ins-policy-ref"><ShieldCheck size={15}/> Registro interno de referencia. No emite pólizas oficiales ni consulta aseguradoras.</p></>}<label>Producto<select required disabled={modal==='policy'&&!form.insurer} value={form.product} onChange={e=>setForm(s=>({...s,product:e.target.value}))}><option value="">{modal==='policy'&&!form.insurer?'Selecciona primero la aseguradora':'Seleccionar seguro…'}</option>{modal==='policy'?<CarrierProductOptions carrier={insurerFromText(form.insurer)?.id||''} valueType="name"/>:<ProductOptions/>}</select></label>{modal==='lead'&&<label>Origen<select value={form.channel} onChange={e=>setForm(s=>({...s,channel:e.target.value}))}><option>Web</option><option>WhatsApp</option><option>Referido</option><option>Redes</option></select></label>}<label>{modal==='lead'?'Prima estimada (USD)':'Prima de referencia (USD)'}<input type="number" min={0} required value={form.amount} onChange={e=>setForm(s=>({...s,amount:e.target.value}))}/></label></>}
       {error&&<p className="live-error">{error}</p>}
       <button type="submit" className="btn btn-dark full" disabled={submitting}>{submitting?'Guardando…':'Guardar registro'} <ArrowRight size={16}/></button>
     </form>}</div></div>}

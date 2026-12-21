@@ -5,7 +5,7 @@ import {
   Download, FileText, FlaskConical, Inbox, Plus, RefreshCw, ShieldCheck, Users, Wallet
 } from 'lucide-react';
 import { money } from './data';
-import { ProductOptions } from './InsuranceCatalogBrowser';
+import {CarrierProductOptions} from './CarrierProductOptions';
 import { nicaraguanInsurers, insurerById, insurerFromText } from './insurers';
 import InsuranceDirectory from './InsuranceDirectory';
 import ExecutiveDashboard from './ExecutiveDashboard';
@@ -36,8 +36,8 @@ const emptyRows:PilotRows={
 };
 const makeForm=()=>({
   fullName:'',email:'',phone:'',city:'Matagalpa',clientId:'',
-  product:'Seguro vehicular',estimatedPremium:'',source:'Web',
-  leadId:'',insurerId:'assa',premium:'',
+  product:'',estimatedPremium:'',source:'Web',
+  leadId:'',insurerId:'',premium:'',
   commissionRate:'15',startDate:'',endDate:'',
   subject:'',detail:'',policyId:''
 });
@@ -93,7 +93,7 @@ export default function PilotWorkspace({user}:{user:User}) {
   const pendingTickets=tickets.filter(t=>t.status!=='Resuelto').length;
 
   function change(key:keyof ReturnType<typeof makeForm>,value:string) {
-    setForm(previous=>({...previous,[key]:value,...(key==='clientId'?{leadId:'',policyId:''}:{})}));
+    setForm(previous=>({...previous,[key]:value,...(key==='clientId'?{leadId:'',policyId:''}:key==='insurerId'?{product:''}:{})}));
   }
   async function perform(task:()=>Promise<unknown>,successMessage:string,resetForm=true) {
     setBusy(true);setError('');setNotice('');
@@ -251,16 +251,17 @@ export default function PilotWorkspace({user}:{user:User}) {
           </>}
           {tab!=='clientes'&&clientSelection}
           {tab==='oportunidades'&&<>
-            <Field title="Producto"><select value={form.product} onChange={e=>change('product',e.target.value)}><ProductOptions/></select></Field>
+            <Field title="Aseguradora de interés"><select required value={form.insurerId} onChange={e=>change('insurerId',e.target.value)}><option value="">Seleccionar aseguradora…</option>{nicaraguanInsurers.map(i=><option key={i.id} value={i.id}>{i.displayName}</option>)}</select></Field>
+            <Field title="Producto"><select required disabled={!form.insurerId} value={form.product} onChange={e=>change('product',e.target.value)}><option value="">{form.insurerId?'Seleccionar seguro…':'Selecciona primero la aseguradora'}</option><CarrierProductOptions carrier={form.insurerId} valueType="name"/></select></Field>
             <Field title="Prima estimada (USD)"><input required type="number" min="0" step=".01" value={form.estimatedPremium} onChange={e=>change('estimatedPremium',e.target.value)}/></Field>
-            <Field title="Aseguradora de interés"><select value={form.insurerId} onChange={e=>change('insurerId',e.target.value)}>{nicaraguanInsurers.map(i=><option key={i.id} value={i.id}>{i.displayName}</option>)}</select></Field>
+            
             <Field title="Origen"><select value={form.source} onChange={e=>change('source',e.target.value)}><option>Web</option><option>Referido</option><option>Teléfono</option><option>WhatsApp</option><option>Redes sociales</option></select></Field>
           </>}
           {tab==='polizas'&&<>
             <Field title="Vincular oportunidad (opcional)"><select value={form.leadId} onChange={e=>change('leadId',e.target.value)}><option value="">Sin oportunidad asociada</option>{opportunities.map(l=><option key={l.id} value={l.id}>{l.product} · {l.status}</option>)}</select></Field>
-            <Field title="Aseguradora (catálogo oficial)"><select required value={form.insurerId} onChange={e=>change('insurerId',e.target.value)}>{nicaraguanInsurers.map(i=><option key={i.id} value={i.id}>{i.displayName} · SIBOIF {i.registryId}</option>)}</select></Field>
+            <Field title="Aseguradora (catálogo oficial)"><select required value={form.insurerId} onChange={e=>change('insurerId',e.target.value)}><option value="">Seleccionar aseguradora…</option>{nicaraguanInsurers.map(i=><option key={i.id} value={i.id}>{i.displayName} · SIBOIF {i.registryId}</option>)}</select></Field>
             <div className="ins-policy-ref"><ShieldCheck size={15}/><span>{insurerById(form.insurerId)?.legalName}<small>Referencia de directorio; no existe conexión de emisión con la aseguradora.</small></span></div>
-            <Field title="Producto"><select value={form.product} onChange={e=>change('product',e.target.value)}><ProductOptions/></select></Field>
+            <Field title="Producto"><select required disabled={!form.insurerId} value={form.product} onChange={e=>change('product',e.target.value)}><option value="">{form.insurerId?'Seleccionar seguro…':'Selecciona primero la aseguradora'}</option><CarrierProductOptions carrier={form.insurerId} valueType="name"/></select></Field>
             <div className="pilot-form-duo"><Field title="Prima (USD)"><input required type="number" min="0" step=".01" value={form.premium} onChange={e=>change('premium',e.target.value)}/></Field>
             <Field title="Comisión (%)"><input required type="number" min="0" max="100" step=".01" value={form.commissionRate} onChange={e=>change('commissionRate',e.target.value)}/></Field></div>
             <div className="pilot-form-duo"><Field title="Inicio de vigencia"><input required type="date" value={form.startDate} onChange={e=>change('startDate',e.target.value)}/></Field>

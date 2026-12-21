@@ -19,3 +19,7 @@
 .ac-catalog-selected ul{padding-left:19px}
 .ac-catalog-selected>button{height:32px;background:transparent;border:0;cursor:pointer;color:#001929}
 @media(max-width:540px){.ac-catalog-list{grid-template-columns:1fr}.ac-catalog-internal{padding:12px}.ac-catalog-workspace>summary{flex-wrap:wrap}}
+
+.ac-catalog-carrier{display:flex;flex-direction:column;gap:5px;font-size:12px;min-width:0;flex:1}
+.ac-catalog-carrier select{width:100%;min-width:0;padding:10px;border:1px solid #d9e0e1;border-radius:6px;background:#fff;color:#001929;font:inherit}
+.ac-catalog-list button small{display:block;color:#536879;margin-top:4px;font-size:11px}

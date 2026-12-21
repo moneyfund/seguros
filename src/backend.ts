@@ -7,6 +7,8 @@ import { deleteObject, ref, uploadBytes } from 'firebase/storage';
 import type { User } from 'firebase/auth';
 import { companyId, db, storage } from './firebase';
 import type { Section } from './data';
+import {insurerFromText} from './insurers';
+import {isCarrierProductName} from './carrierCatalog';
 
 export type EnterpriseRole = 'direccion' | 'ventas' | 'operaciones' | 'servicio' | 'finanzas' | 'supervision' | 'cliente';
 export type LiveCollection = 'leads' | 'policies' | 'tickets' | 'commissions' | 'documents' | 'members' | 'accessRequests';
@@ -124,6 +126,7 @@ export async function resolveTicket(id: string) {
   await updateDoc(doc(recordsCollection('tickets'), id), { status: 'Resuelto', updatedAt: serverTimestamp() });
 }
 export async function registerPolicy(input: { clientName: string; insurer: string; product: string; premium: number }, user: User) {
+  if(!isCarrierProductName(insurerFromText(input.insurer)?.id||'',input.product))throw new Error('Selecciona un seguro disponible para la aseguradora.');
   await addDoc(recordsCollection('policies'), {
     clientName: input.clientName.trim().slice(0, 120),
     insurer: input.insurer.trim().slice(0, 120),

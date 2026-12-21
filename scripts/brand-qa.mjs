@@ -113,6 +113,8 @@ try {
       await search.fill('');
       await page.getByRole('button',{name:/Catálogo de seguros ACOS/}).click();
       assert.equal(await desk.isVisible(),false);
+      await page.locator('.ac-catalog-internal').getByRole('combobox',{name:'Aseguradora'}).selectOption('iniser');
+      assert.equal(await page.locator('.ac-catalog-list button').count(),30);
       await page.locator('.ac-catalog-list button').first().click();
       assert.equal(await page.locator('.ac-catalog-list:visible').count(),0);
       await page.getByRole('button',{name:'Volver al catálogo'}).click();
@@ -155,31 +157,47 @@ try {
       await page.locator('.acos-mobile-quick').getByRole('button',{name:'Registrar cliente y póliza'}).click();
       const entry=page.locator('#acos-external-entry');
       await entry.waitFor();
-      const selector=entry.getByRole('combobox',{name:'Tipo de seguro'});await selector.waitFor();assert.equal(await selector.locator('optgroup').count(),2);assert.equal(await selector.locator('optgroup[label="Pólizas personales"] option').count(),7);assert.equal(await selector.locator('optgroup[label="Pólizas empresariales"] option').count(),14);assert.equal(await entry.locator('.acos-product-choice').count(),0);await page.screenshot({path:resolve(output,profile+'-policy-selector.png'),animations:'disabled'});await selector.selectOption('LIFE');
-      assert.equal(await entry.locator('.acos-carrier-choices .ed-carrier').count(),5);
-      await entry.locator('.acos-carrier-choices .ed-carrier').filter({hasText:'INISER'}).click();
+      const selector=entry.getByRole('combobox',{name:'Tipo de seguro'});
+      const choices=entry.locator('.acos-carrier-choices .ed-carrier');
+      assert.equal(await selector.count(),0);
+      assert.equal(await choices.count(),5);
+      const selectCarrier=async(name,count)=>{
+        await choices.filter({hasText:name}).click();
+        await selector.waitFor();
+        assert.equal(await selector.locator('optgroup option').count(),count,name);
+        assert.equal(await selector.inputValue(),'');
+      };
+      for(const [name,count] of [['Seguros LAFISE',29],['Seguros América',20],['MAPFRE Nicaragua',23],['ASSA Seguros',10]]){
+        await selectCarrier(name,count);
+        await entry.getByRole('button',{name:'Cambiar aseguradora'}).click();
+      }
+      await selectCarrier('INISER',30);
+      assert.equal(await selector.locator('optgroup[label="Agrícola"] option').count(),1);
+      assert.equal(await selector.locator('option').filter({hasText:'Vida Seguro Gold'}).count(),0);
+      await page.screenshot({path:resolve(output,profile+'-policy-selector.png'),animations:'disabled'});
+      await selector.selectOption({label:'Vida individual'});
       const review=entry.locator('#acos-external-form');await review.waitFor();
       await review.getByLabel('Nombre completo').fill('Cliente de ensayo multirramo');
       await review.getByRole('button',{name:'Continuar'}).click();
       await review.getByRole('button',{name:'Continuar'}).click();
       await review.getByLabel('Estatura',{exact:true}).fill('Dato ficticio');
       assert.equal(await review.getByLabel('Estatura',{exact:true}).inputValue(),'Dato ficticio');
-      assert.equal(await review.getByLabel('Producto',{exact:true}).inputValue(),'Seguro de vida');
+      assert.equal(await review.getByLabel('Producto',{exact:true}).inputValue(),'Vida individual');
       assert.equal(await review.getByLabel(/Placa/).count(),0);
       await review.getByRole('button',{name:'Atrás'}).click();
       await review.getByRole('button',{name:'Atrás'}).click();
       await review.getByLabel('Nombre completo').fill('');
       await entry.getByRole('button',{name:'Cambiar aseguradora'}).click();
-      const types=['HEALTH','AUTO','HOME','TRAVEL','PERSONAL_ACCIDENT','THEFT','AGRICULTURE','MEDICAL_EXPENSES','SME','EQUIPMENT_TREC','CARGO','DIRECTORS_DO','PROFESSIONAL_EO','FIRE','LIABILITY','CONTRACTOR','CONSTRUCTION_CAR','SURETY'];
-      for(const type of types){
-        await entry.getByRole('button',{name:'Cambiar seguro'}).click();
-        await entry.getByRole('combobox',{name:'Tipo de seguro'}).selectOption(type);
-        assert.equal(await entry.locator('.acos-carrier-choices .ed-carrier').count(),5,type);
-      }
+      await selectCarrier('Seguros LAFISE',29);
+      assert.equal(await selector.locator('optgroup[label="Agrícola"]').count(),0);
+      await selector.selectOption({label:'Vida Seguro Gold (VSG)'});
       await entry.getByRole('button',{name:'Cambiar seguro'}).click();
-      await entry.getByRole('combobox',{name:'Tipo de seguro'}).selectOption('VEHICLE_MANDATORY');
-      assert.equal(await entry.locator('.acos-carrier-choices .ed-carrier').count(),5);
-      await entry.locator('.acos-carrier-choices .ed-carrier').filter({hasText:'INISER'}).click();
+      await selector.waitFor();
+      assert.equal(await selector.inputValue(),'');
+      assert.equal(await selector.locator('optgroup option').count(),29);
+      await entry.getByRole('button',{name:'Cambiar aseguradora'}).click();
+      await selectCarrier('INISER',30);
+      await selector.selectOption({label:'Seguro obligatorio de automóvil (SOA)'});
       const form=page.locator('#acos-external-form');
       await form.waitFor();
       await page.setViewportSize({width:1440,height:1000});
