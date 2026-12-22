@@ -156,9 +156,9 @@ const FONT_WIDTHS = [[761,761,761,761,761,761,761,761,761,761,761,761,761,761,76
 // Official ACOS negative SVG artwork converted into PDF vector path operators;
 // all report text remains escaped, selectable and searchable.
 const codepoint=(c:string)=>{const n=c.codePointAt(0)!;const special:Record<number,number>={0x20ac:128,0x2018:145,0x2019:146,0x201c:147,0x201d:148,0x2022:149,0x2013:150,0x2014:151};return special[n]??(n>=32&&n<=255?n:63);};
-const pdfLiteral=(value:string)=>'('+Array.from(value.normalize('NFC')).map(c=>'\\'+codepoint(c).toString(8).padStart(3,'0')).join('')+')';
-function textWidth(s:string,size:number,bold=false){return Array.from(s.normalize('NFC')).reduce((n,c)=>n+(FONT_WIDTHS[bold?1:0][codepoint(c)]||600),0)*size/1000;}
-function wrap(s:string,width:number,size:number,bold=false){const lines:string[]=[];let line='';for(const word of s.replace(/\s+/g,' ').trim().split(' ')){const next=(line?line+' ':'')+word;if(textWidth(next,size,bold)<=width){line=next;continue;}if(line){lines.push(line);line='';}for(const c of word){if(line&&textWidth(line+c,size,bold)>width){lines.push(line);line='';}line+=c;}}if(line||!lines.length)lines.push(line);return lines;}
+export const pdfLiteral=(value:string)=>'('+Array.from(value.normalize('NFC')).map(c=>'\\'+codepoint(c).toString(8).padStart(3,'0')).join('')+')';
+export function textWidth(s:string,size:number,bold=false){return Array.from(s.normalize('NFC')).reduce((n,c)=>n+(FONT_WIDTHS[bold?1:0][codepoint(c)]||600),0)*size/1000;}
+export function wrap(s:string,width:number,size:number,bold=false){const lines:string[]=[];let line='';for(const word of s.replace(/\s+/g,' ').trim().split(' ')){const next=(line?line+' ':'')+word;if(textWidth(next,size,bold)<=width){line=next;continue;}if(line){lines.push(line);line='';}for(const c of word){if(line&&textWidth(line+c,size,bold)>width){lines.push(line);line='';}line+=c;}}if(line||!lines.length)lines.push(line);return lines;}
 const navy='0.063 0.192 0.239',gold='0.788 0.612 0.192',ink='0.12 0.19 0.22',muted='0.32 0.40 0.42',pale='0.94 0.96 0.95',light='0.98 0.97 0.93',rule='0.87 0.91 0.90',white='1 1 1';
 export function pdf(r:Report){
  const pages:string[]=[];let ops:string[]=[],y=0;

@@ -2,12 +2,12 @@ import {parseDelimited,suggestColumns,hasAgentSettlement,type InputRow,type Inpu
 import {lines,pdfGrid,type Token} from './commissionPdfGrid';
 const MAX_BYTES=12*1024*1024;
 const MAX_ROWS=5000;
-export async function readCommissionFile(file:File,onProgress:(s:string)=>void,signal:AbortSignal):Promise<{id:string;tables:InputTable[];warning:string;agentSettlement:boolean}>{
+export async function readCommissionFile(file:File,onProgress:(s:string)=>void,signal:AbortSignal):Promise<{id:string;tables:InputTable[];warning:string;agentSettlement:boolean;ocrUsed:boolean}>{
  if(file.size>MAX_BYTES||file.size===0)throw Error('Selecciona un archivo de hasta 12 MB.');
  const bytes=await file.arrayBuffer();
  const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
  const check=()=>{if(signal.aborted)throw new DOMException('Cancelado','AbortError');};
- const tables:InputTable[]=[];let warning='',agentSettlement=false;
+ const tables:InputTable[]=[];let warning='',agentSettlement=false,ocrUsed=false;
  const ext=file.name.toLowerCase().split('.').pop();
  if(ext==='csv'||ext==='tsv'||ext==='txt'){
   tables.push({name:'Datos',rows:parseDelimited(new TextDecoder().decode(bytes))});
@@ -42,7 +42,7 @@ export async function readCommissionFile(file:File,onProgress:(s:string)=>void,s
        const canvas=document.createElement('canvas');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
        const ctx=canvas.getContext('2d');if(!ctx)throw Error('No se pudo preparar OCR.');
        try {await page.render({canvasContext:ctx,viewport:vp}).promise;check();const {data}=await ocr.recognize(canvas,{}, {blocks:true,text:true});
-        tokens=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words.map(w=>({text:w.text,x:w.bbox.x0/scale,y:w.bbox.y1/scale,width:(w.bbox.x1-w.bbox.x0)/scale})))));warning='Se utilizó OCR local. Comprueba cada póliza y cada importe contra el original.';
+        tokens=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words.map(w=>({text:w.text,x:w.bbox.x0/scale,y:w.bbox.y1/scale,width:(w.bbox.x1-w.bbox.x0)/scale})))));ocrUsed=true;warning='Se utilizó OCR local. Comprueba cada póliza y cada importe contra el original.';
         if(!tokens.length)throw Error('OCR no pudo leer la página '+p+'. Importa una versión legible o Excel.');
        }finally{canvas.width=0;canvas.height=0;}
       }
@@ -57,5 +57,5 @@ export async function readCommissionFile(file:File,onProgress:(s:string)=>void,s
  check();
  if(!tables.length||tables.some(t=>t.rows.length>MAX_ROWS))throw Error('No hay filas legibles o se superó el límite de 5.000 filas.');
  agentSettlement ||= tables.some(t=>hasAgentSettlement(t.rows));
- return {id,tables,warning,agentSettlement};
+ return {id,tables,warning,agentSettlement,ocrUsed};
 }

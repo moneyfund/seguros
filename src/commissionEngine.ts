@@ -1,5 +1,5 @@
 export type Currency='USD'|'NIO';
-export type Source={id:string;name:string;insurerId:string;currency:Currency;expectedCents:number|null;ignoredRows?:number;verifiedMapping?:boolean};
+export type Source={id:string;name:string;insurerId:string;currency:Currency;expectedCents:number|null;ignoredRows?:number;verifiedMapping?:boolean;reviewNote?:string};
 export type Movement={id:string;sourceId:string;location:string;policyNumber:string;client:string;date:string;reference:string;premiumCents:number|null;grossCents:number;decision:'pending'|'policy'|'brokerage'|'excluded';policyId:string;reason:string;reviewed:boolean};
 export type Policy={id:string;policyNumber:string;insurerId:string;agentUid:string;clientName:string;currency:string;status:string;archived?:boolean};
 export type Rate={uid:string;currency:Currency;basisPoints:number|null;deductionBps:number|null;deductionCents:number|null;note:string};
@@ -90,7 +90,7 @@ export function reconcile(cut:Cut,policies:Policy[]):Cut{
 export function sourceBalance(cut:Cut,s:Source){const rows=cut.movements.filter(m=>m.sourceId===s.id);const total=rows.filter(m=>m.decision!=='excluded').reduce((a,m)=>a+m.grossCents,0);return {total,excluded:rows.filter(m=>m.decision==='excluded').reduce((a,m)=>a+m.grossCents,0),difference:s.expectedCents===null?null:total-s.expectedCents,count:rows.length};}
 const validBps=(v:number|null):v is number=>v!==null&&Number.isInteger(v)&&v>=0&&v<=10000;
 const roundRatio=(cents:number,bps:number)=>{const scaled=BigInt(Math.abs(cents))*BigInt(bps);return Math.sign(cents)*Number((scaled+5000n)/10000n);};
-export type StatementLine={policyNumber:string;policyId:string;insurerId:string;date:string;reference:string;source:string;location:string;grossCents:number;shareCents:number;client:string};
+export type StatementLine={policyNumber:string;policyId:string;insurerId:string;date:string;reference:string;source:string;location:string;grossCents:number;shareCents:number;client:string;premiumCents?:number|null};
 export type Settlement={uid:string;currency:Currency;grossCents:number;shareCents:number;brokerageCents:number;deductionCents:number;netCents:number;basisPoints:number|null;deductionBps:number|null;fixedDeductionCents:number|null;note:string;lines:StatementLine[]};
 export function calculate(cut:Cut,policies:Policy[]):{statements:Settlement[];errors:string[]}{
  const errors:string[]=[],groups=new Map<string,Settlement>();
@@ -113,7 +113,7 @@ export function calculate(cut:Cut,policies:Policy[]):{statements:Settlement[];er
  const fixed=uid==='__brokerage__'?0:rate?.deductionCents??null;
  const existing=groups.get(key)||{uid,currency:s.currency,grossCents:0,shareCents:0,brokerageCents:0,deductionCents:0,netCents:0,basisPoints:bps,deductionBps,fixedDeductionCents:fixed,note:rate?.note??'',lines:[]};
  const share=bps===null?0:roundRatio(m.grossCents,bps);existing.grossCents+=m.grossCents;existing.shareCents+=share;existing.brokerageCents+=m.grossCents-share;
- existing.lines.push({policyNumber:m.policyNumber,policyId:p?.id||'',insurerId:s.insurerId,date:m.date,reference:m.reference,source:s.name,location:m.location,grossCents:m.grossCents,shareCents:share,client:m.client||p?.clientName||''});groups.set(key,existing);
+ existing.lines.push({policyNumber:m.policyNumber,policyId:p?.id||'',insurerId:s.insurerId,date:m.date,reference:m.reference,source:s.name,location:m.location,grossCents:m.grossCents,shareCents:share,premiumCents:m.premiumCents,client:m.client||p?.clientName||''});groups.set(key,existing);
  }
  for(const g of groups.values()){
  if(g.basisPoints===null||g.deductionBps===null||g.fixedDeductionCents===null||!Number.isSafeInteger(g.fixedDeductionCents)||g.fixedDeductionCents<0){errors.push('Configura participación y deducciones: '+g.uid+' · '+g.currency);continue;}

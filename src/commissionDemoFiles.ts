@@ -15,7 +15,7 @@ export function demoPdf(d:DemoDocument){
 }
 export async function makeDemoFile(d:DemoDocument):Promise<File>{
  if(d.format==='pdf')return new File([demoPdf(d)],d.name,{type:'application/pdf'});
- if(d.format==='csv')return new File([[demoHeaders,...demoCells(d)].map(r=>r.join(';')).join('\r\n')],d.name,{type:'text/csv'});
+ if(d.format==='csv')return new File([[['Aseguradora',d.insurerId],['Moneda',d.currency],['Total declarado',(d.expectedCents/100).toFixed(2)],demoHeaders,...demoCells(d)].map(r=>r.join(';')).join('\r\n')],d.name,{type:'text/csv'});
  const {default:ExcelJS}=await import('exceljs');
  const wb=new ExcelJS.Workbook();wb.created=new Date('2026-11-30T00:00:00Z');wb.modified=wb.created;wb.creator='ACOS - SIMULACION';const ws=wb.addWorksheet('SIMULACION NO VALIDA');
  ws.addRow(['ACOS - SIMULACION - DATOS FICTICIOS - NO VALIDA']);ws.addRow(['Total declarado',d.expectedCents/100,d.currency]);ws.addRow(demoHeaders);
