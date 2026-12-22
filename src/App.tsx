@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useState, lazy } from 'react';
 import { PublicEntrance, hidePublicLoader } from './PublicEntrance';
 import ConnectedWorkspace from './ConnectedWorkspace';
 import PublicSite from './PublicSite';
+import SmartCommissionDesk from './SmartCommissionDesk';
+import {demoPolicies,demoMembers} from './commissionDemo';
 const Academy = lazy(() => import('./Academy'));
 
 const domain = 'acosseguros.com';
@@ -20,6 +22,7 @@ function resolve() {
   const clients = hostname === 'clientes.' + domain;
   const academy = hostname === 'academy.' + domain;
   const to = (host: string, suffix = '/') => 'https://' + host + suffix + search;
+  if (import.meta.env.VITE_ACOS_PREVIEW === 'true' && route === 'demo/liquidaciones' && !official(hostname) && !hostname.endsWith('.'+domain)) return {surface:'commission-preview'} as const;
   if (official(hostname)) {
     if (route === 'academy') return {surface:'redirect', target:to('academy.' + domain)} as const;
     if (route === 'clientes') return {surface:'redirect', target:to('clientes.' + domain)} as const;
@@ -73,6 +76,7 @@ export default function App() {
   }
 
   if (entry.surface === 'redirect') return null;
+  if (entry.surface === 'commission-preview') return <main className="ap-preview"><header className="ap-preview-header"><img src="/brand/acos-horizontal.png" alt="ACOS"/><div><h1>Laboratorio de liquidaciones</h1><p>Entorno de pruebas · operación ficticia · sin escrituras en Firebase</p></div></header><SmartCommissionDesk policies={demoPolicies} members={demoMembers} user={{uid:'simulacion-preview'}} ready demo/></main>;
   if (entry.surface === 'clients') return <main className="live-auth-screen"><div className="live-auth-card"><div className="live-auth-title"><span>ACOS SEGUROS</span><h1>Portal de clientes</h1><p>Estamos preparando tu espacio seguro. El acceso a pólizas y expedientes se habilitará cuando la plataforma esté validada.</p></div><button className="btn btn-dark full" onClick={() => navigate('public')}>Volver a ACOS</button></div></main>;
   if (entry.surface === 'academy') return <PublicEntrance key="academy" academy><Academy/></PublicEntrance>;
   if (entry.surface === 'public') return <PublicEntrance key="public"><PublicSite catalogPage={/^#\/seguros(?:\/|$)/.test(window.location.hash)}/></PublicEntrance>;
