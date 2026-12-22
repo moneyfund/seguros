@@ -1,5 +1,5 @@
 export type Currency='USD'|'NIO';
-export type Source={id:string;name:string;insurerId:string;currency:Currency;expectedCents:number|null;ignoredRows?:number;verifiedMapping?:boolean};
+export type Source={id:string;name:string;insurerId:string;currency:Currency;expectedCents:number|null;ignoredRows?:number;verifiedMapping?:boolean;reviewNote?:string};
 export type Movement={id:string;sourceId:string;location:string;policyNumber:string;client:string;date:string;reference:string;premiumCents:number|null;grossCents:number;decision:'pending'|'policy'|'brokerage'|'excluded';policyId:string;reason:string;reviewed:boolean};
 export type Policy={id:string;policyNumber:string;insurerId:string;agentUid:string;clientName:string;currency:string;status:string;archived?:boolean};
 export type Rate={uid:string;currency:Currency;basisPoints:number|null;deductionBps:number|null;deductionCents:number|null;note:string};
