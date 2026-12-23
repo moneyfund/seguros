@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - run: npm install --no-audit --no-fund
       - run: npm install --no-save --no-audit --no-fund @firebase/rules-unit-testing@5
       - name: Test isolated demo project (no cloud credentials)

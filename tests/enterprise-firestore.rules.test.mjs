@@ -144,3 +144,23 @@ test('Administrative trash: atomic movement, restricted reads, restore and irrev
  const clientMoveAgain=writeBatch(owner);clientMoveAgain.set(clientBin,{...envelope,record:{...clientData,archived:false}});clientMoveAgain.delete(clientRef);await assertSucceeds(clientMoveAgain.commit());
  await assertSucceeds(updateDoc(clientBin,{purging:true}));await assertSucceeds(deleteDoc(clientBin));
 });
+
+
+test('Gerencia registra SOA LAFISE con expediente completo y atención directa sin documento de miembro',async()=>{
+ const uid='owner-direct-norvin',owner=env.authenticatedContext(uid,{email:'norvingarcia220@gmail.com',email_verified:true}).firestore();
+ const profile={documentType:'CEDULA',documentNumber:'TEST-001',birthDate:'2000-01-01',nationality:'Nicaragüense',occupation:'Prueba',department:'Matagalpa',address:'Dirección ficticia',alternatePhone:''};
+ const data={...client(uid),profile};
+ const policy={...draft(uid,'direct-owner'),insurerId:'lafise',source:'EXTERNAL',registeredBy:uid,status:'ISSUED',policyNumber:'SOA-TEST',startDate:'2026-12-22',endDate:'2027-12-22',premiumCents:25000,currency:'NIO',vehicle:{make:'Prueba',model:'Modelo',year:'2020',color:'Azul',vin:'TEST',use:'Particular'}};
+ const batch=writeBatch(owner);
+ batch.set(d(owner,'enterpriseClients/direct-owner'),data);
+ batch.set(d(owner,'enterpriseIssuance/direct-owner'),policy);
+ await assertSucceeds(batch.commit());
+ await assertSucceeds(getDoc(d(owner,'enterpriseClients/direct-owner')));
+ await assertSucceeds(getDoc(d(owner,'enterpriseIssuance/direct-owner')));
+ await assertFails(getDoc(d(ctx(aUid),'enterpriseClients/direct-owner')));
+ const unverified=env.authenticatedContext(uid,{email:'norvingarcia220@gmail.com',email_verified:false}).firestore();
+ const blocked=writeBatch(unverified);
+ blocked.set(d(unverified,'enterpriseClients/direct-unverified'),data);
+ blocked.set(d(unverified,'enterpriseIssuance/direct-unverified'),{...policy,clientId:'direct-unverified'});
+ await assertFails(blocked.commit());
+});
